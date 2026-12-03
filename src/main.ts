@@ -8,6 +8,7 @@ import { InteriorManager } from './world/InteriorManager';
 import { MapGenerator } from './world/MapGenerator';
 import { MiniMap } from './world/MiniMap';
 import { PolicePatrolManager } from './world/PolicePatrol';
+import { PostProcessingPipeline } from './world/PostProcessing';
 import { WorldMapScreen } from './world/WorldMapScreen';
 import type { MapConfig, Vec2 } from './world/types';
 import './style.css';
@@ -32,7 +33,7 @@ app.innerHTML = `
     <div id="dbg-coords">Pos: 0, 0, 0</div>
     <div id="dbg-chunks">Active Chunks: --</div>
     <div id="dbg-ray">Raycast: None</div>
-    <div style="color:#bba98b;font-size:11px;margin-top:4px;">WASD Move • Click/E Interact • [M] Full Map • [T] +2h • [R] Rain • [G] Fog • [F1] Debug</div>
+    <div style="color:#bba98b;font-size:11px;margin-top:4px;">WASD Move • Click/E Interact • [M] Map • [T] +2h • [R] Rain • [G] Fog • [Q] Quality • [F1] Debug</div>
   </div>
 `;
 
@@ -57,9 +58,14 @@ camera.position.set(-70, 2.2, 60);
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 app.appendChild(renderer.domElement);
+
+const postFx = new PostProcessingPipeline(renderer, scene, camera);
 
 const eventBus = new EventBus();
 const mapGen = new MapGenerator(mapConfig);
@@ -144,6 +150,7 @@ const dayNight = new DayNightController(
   mapGen.buildingGenerator.getWindowMaterial(),
   mapGen.props.lampBulbMaterial
 );
+dayNight.attachWorldLights(mapGen.roads.lampPositions, mapGen.roads.pavedMaterial);
 
 // Minimal first-person test controller
 let yaw = 0;
@@ -278,6 +285,8 @@ document.addEventListener('keydown', (e) => {
   } else if (e.code === 'KeyG') {
     const w = dayNight.getWeatherState();
     dayNight.setFogEnabled(true, w.fogDensity > 0.008 ? 0.0042 : 0.015);
+  } else if (e.code === 'KeyQ') {
+    postFx.cycleQuality();
   }
 });
 
@@ -289,6 +298,7 @@ window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
+  postFx.resize(window.innerWidth, window.innerHeight);
 });
 
 let lastTime = performance.now();
@@ -347,7 +357,7 @@ function animate(now: number): void {
     } else {
       poiPromptEl.classList.remove('visible');
     }
-    renderer.render(activeInt.scene, camera);
+    postFx.render(activeInt.scene, camera, now / 1000);
   } else {
     activeChunks = mapGen.updateStreaming(camera.position.x, camera.position.z, 3, camera);
     dayNight.update(dt, camera.position.x, camera.position.z);
@@ -390,7 +400,7 @@ function animate(now: number): void {
     } else {
       poiPromptEl.classList.remove('visible');
     }
-    renderer.render(scene, camera);
+    postFx.render(scene, camera, now / 1000);
   }
 
   frames++;
@@ -415,7 +425,7 @@ function animate(now: number): void {
     const w = dayNight.getWeatherState();
     const hit = interactionRay.getCurrentHit();
     rayEl.textContent = hit ? `Raycast: ${hit.name} [${hit.id}] (${hit.distance.toFixed(1)}m)` : 'Raycast: None';
-    timeEl.textContent = `Time: ${dayNight.getFormattedTime()} | Rain: ${w.rainEnabled ? 'ON' : 'OFF'}`;
+    timeEl.textContent = `Time: ${dayNight.getFormattedTime()} | Rain: ${w.rainEnabled ? 'ON' : 'OFF'} | FX: ${postFx.getQuality()}`;
     districtEl.textContent = activeInt
       ? `Interior: ${activeInt.poi.name} (Exterior Paused)`
       : `District: ${d?.name ?? 'Open Water / Border'}`;
