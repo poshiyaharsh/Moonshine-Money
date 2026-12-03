@@ -56,6 +56,8 @@ function fillInstanced(
     inst.setMatrixAt(i, dummy.matrix);
   }
   inst.instanceMatrix.needsUpdate = true;
+  inst.computeBoundingSphere();
+  inst.frustumCulled = false;
   return inst;
 }
 

@@ -357,6 +357,7 @@ export class BuildingGenerator {
         winInst.setMatrixAt(i, dummy.matrix);
       }
       winInst.instanceMatrix.needsUpdate = true;
+      winInst.computeBoundingSphere();
       group.add(winInst);
     }
   }

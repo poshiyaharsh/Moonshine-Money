@@ -40,6 +40,7 @@ export class MapGenerator {
   public readonly navGrid: NavGrid;
   public readonly colliders: SpatialColliderGrid;
   public readonly buildingLods: THREE.LOD[] = [];
+  public loadAllChunks = false;
 
   private readonly chunkSize: number;
   private readonly chunkBoxMap = new Map<string, THREE.Box3>();
@@ -157,13 +158,13 @@ export class MapGenerator {
   updateStreaming(
     playerX: number,
     playerZ: number,
-    radiusChunks = 3,
+    radiusChunks = 5,
     camera?: THREE.Camera
   ): number {
     const { cx: pcx, cz: pcz } = this.getChunkCoords(playerX, playerZ);
     let activeCount = 0;
 
-    if (camera) {
+    if (camera && !this.loadAllChunks) {
       camera.updateMatrixWorld();
       this.projScreenMatrix.multiplyMatrices(
         camera.projectionMatrix,
@@ -173,11 +174,10 @@ export class MapGenerator {
     }
 
     for (const chunk of this.chunks.values()) {
-      const inRange =
-        Math.abs(chunk.cx - pcx) <= radiusChunks &&
-        Math.abs(chunk.cz - pcz) <= radiusChunks;
-      let visible = inRange;
-      if (visible && camera) {
+      let visible = this.loadAllChunks ||
+        (Math.abs(chunk.cx - pcx) <= radiusChunks &&
+         Math.abs(chunk.cz - pcz) <= radiusChunks);
+      if (visible && camera && !this.loadAllChunks) {
         const box = this.chunkBoxMap.get(chunk.key);
         if (box && !this.frustum.intersectsBox(box)) {
           visible = false;

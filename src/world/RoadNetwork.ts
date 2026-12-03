@@ -25,24 +25,39 @@ export function buildRoadNetwork(
     map: textures?.asphalt.map ?? null,
     bumpMap: textures?.asphalt.bumpMap ?? null,
     bumpScale: textures ? 0.06 : 0,
-    roughness: 0.9
+    roughness: 0.9,
+    polygonOffset: true,
+    polygonOffsetFactor: -2,
+    polygonOffsetUnits: -2
   });
   const dirtMat = new THREE.MeshStandardMaterial({
     color: 0xffffff,
     map: textures?.dirt.map ?? null,
     bumpMap: textures?.dirt.bumpMap ?? null,
     bumpScale: textures ? 0.1 : 0,
-    roughness: 0.96
+    roughness: 0.96,
+    polygonOffset: true,
+    polygonOffsetFactor: -2,
+    polygonOffsetUnits: -2
   });
   const sidewalkMat = new THREE.MeshStandardMaterial({
     color: 0x9b958b,
     map: textures?.sidewalk.map ?? null,
     bumpMap: textures?.sidewalk.bumpMap ?? null,
     bumpScale: textures ? 0.05 : 0,
-    roughness: 0.88
+    roughness: 0.88,
+    polygonOffset: true,
+    polygonOffsetFactor: -3,
+    polygonOffsetUnits: -3
   });
   const curbMat = new THREE.MeshStandardMaterial({ color: 0x56524c, roughness: 0.85 });
-  const stripeMat = new THREE.MeshStandardMaterial({ color: 0xd9cfb8, roughness: 0.85 });
+  const stripeMat = new THREE.MeshStandardMaterial({
+    color: 0xd9cfb8,
+    roughness: 0.85,
+    polygonOffset: true,
+    polygonOffsetFactor: -4,
+    polygonOffsetUnits: -4
+  });
 
   const lampPositions: Vec2[] = [];
   const roadBoxes: RoadBuildResult['roadBoxes'] = [];
@@ -73,6 +88,8 @@ export function buildRoadNetwork(
       crosswalkInst.setMatrixAt(i, crosswalkMatrices[i]);
     }
     crosswalkInst.instanceMatrix.needsUpdate = true;
+    crosswalkInst.computeBoundingSphere();
+    crosswalkInst.frustumCulled = false;
     group.add(crosswalkInst);
   }
 
@@ -84,6 +101,8 @@ export function buildRoadNetwork(
       manholeInst.setMatrixAt(i, manholeMatrices[i]);
     }
     manholeInst.instanceMatrix.needsUpdate = true;
+    manholeInst.computeBoundingSphere();
+    manholeInst.frustumCulled = false;
     group.add(manholeInst);
   }
 
@@ -102,6 +121,8 @@ export function buildRoadNetwork(
       puddleInst.setMatrixAt(i, puddleMatrices[i]);
     }
     puddleInst.instanceMatrix.needsUpdate = true;
+    puddleInst.computeBoundingSphere();
+    puddleInst.frustumCulled = false;
     group.add(puddleInst);
   }
 
@@ -134,7 +155,7 @@ function buildRoadSegment(
     const angle = Math.atan2(dx, dz);
 
     const segGroup = new THREE.Group();
-    segGroup.position.set(midX, 0.03, midZ);
+    segGroup.position.set(midX, road.kind === 'dirt' ? 0.35 : 0.06, midZ);
     segGroup.rotation.y = angle;
 
     const surface = new THREE.Mesh(

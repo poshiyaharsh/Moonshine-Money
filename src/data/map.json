@@ -377,7 +377,7 @@
   ],
   "dayNight": {
     "realSecondsPerGameHour": 60,
-    "startHour": 17.5,
+    "startHour": 15.5,
     "daySunColor": "#ffe6b8",
     "goldenHourColor": "#ff9e4a",
     "nightAmbientColor": "#1d2d4a",

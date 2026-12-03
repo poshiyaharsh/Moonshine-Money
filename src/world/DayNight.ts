@@ -117,7 +117,7 @@ export class DayNightController {
     this.gameHour = config.startHour;
 
     // 1. Gradient Sky Dome + Sun Disc
-    const skyGeo = new THREE.SphereGeometry(380, 24, 16);
+    const skyGeo = new THREE.SphereGeometry(1200, 24, 16);
     const skyMat = new THREE.ShaderMaterial({
       uniforms: this.skyUniforms,
       side: THREE.BackSide,
@@ -153,7 +153,7 @@ export class DayNightController {
     for (let i = 0; i < starCount; i++) {
       const theta = Math.random() * Math.PI * 2;
       const phi = Math.random() * Math.PI * 0.45;
-      const r = 360;
+      const r = 1100;
       starPos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
       starPos[i * 3 + 1] = r * Math.cos(phi);
       starPos[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
@@ -272,6 +272,8 @@ export class DayNightController {
         this.lampCones.setMatrixAt(i, dummy.matrix);
       }
       this.lampCones.instanceMatrix.needsUpdate = true;
+      this.lampCones.computeBoundingSphere();
+      this.lampCones.frustumCulled = false;
       this.scene.add(this.lampCones);
     }
   }
@@ -413,7 +415,7 @@ export class DayNightController {
     this.sunLight.intensity = p.sunIntensity;
 
     this.hemiLight.color.copy(p.ambientSky);
-    this.hemiLight.intensity = p.ambientIntensity;
+    this.hemiLight.intensity = Math.max(0.55, p.ambientIntensity);
 
     const nightFactor = THREE.MathUtils.clamp(1 - p.sunIntensity / 1.1, 0, 1);
     (this.stars.material as THREE.PointsMaterial).opacity = nightFactor * 0.85;
@@ -422,10 +424,11 @@ export class DayNightController {
     this.lampConeMat.opacity = nightFactor * 0.14;
 
     if (this.weather.fogEnabled) {
-      const harborBoost = centerZ > 142 ? 0.0022 : 0;
-      const rainBoost = this.weather.rainEnabled ? 0.0038 : 0;
-      const density = Math.max(this.weather.fogDensity, p.fogDensity) + harborBoost + rainBoost;
-      this.scene.fog = new THREE.FogExp2(p.fogColor.getHex(), density);
+      const harborBoost = centerZ > 142 ? 35 : 0;
+      const rainBoost = this.weather.rainEnabled ? 85 : 0;
+      const fogNear = Math.max(40, 130 - harborBoost - rainBoost);
+      const fogFar = Math.max(220, 540 - harborBoost * 2 - rainBoost * 2);
+      this.scene.fog = new THREE.Fog(p.fogColor.getHex(), fogNear, fogFar);
     } else {
       this.scene.fog = null;
     }

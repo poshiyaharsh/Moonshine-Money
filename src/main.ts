@@ -25,7 +25,11 @@ app.innerHTML = `
   <div class="modal-backdrop" id="building-modal-backdrop">
     <div class="station-modal" id="building-modal"></div>
   </div>
-  <div id="debug-panel" style="position:fixed;top:14px;left:14px;background:rgba(18,14,10,0.86);border:1px solid #b88b4a;padding:10px 14px;font-size:13px;line-height:1.5;border-radius:4px;z-index:15;">
+  <div id="f2-diagnostics" style="position:fixed;bottom:14px;left:14px;background:rgba(12,16,22,0.9);border:1px solid #4cc9f0;padding:10px 14px;font-size:12px;line-height:1.45;border-radius:4px;z-index:18;display:none;max-width:440px;">
+    <div style="color:#4cc9f0;font-weight:bold;margin-bottom:4px;">F2 Diagnostics</div>
+    <div id="f2-body">Loading...</div>
+  </div>
+  <div id="debug-panel" style="position:fixed;top:14px;left:14px;background:rgba(18,14,10,0.86);border:1px solid #b88b4a;padding:10px 14px;font-size:13px;line-height:1.5;border-radius:4px;z-index:15;display:none;">
     <div><strong style="color:#e29b38">${mapConfig.name}</strong> (Harlow Bay Interactive)</div>
     <div id="dbg-fps">FPS: --</div>
     <div id="dbg-time">Time: --</div>
@@ -38,6 +42,8 @@ app.innerHTML = `
 `;
 
 const debugPanel = document.getElementById('debug-panel')!;
+const f2Panel = document.getElementById('f2-diagnostics')!;
+const f2Body = document.getElementById('f2-body')!;
 const poiPromptEl = document.getElementById('poi-prompt')!;
 const hoverTooltipEl = document.getElementById('hover-tooltip')!;
 const waypointHudEl = document.getElementById('waypoint-hud')!;
@@ -52,8 +58,8 @@ const rayEl = document.getElementById('dbg-ray')!;
 
 const scene = new THREE.Scene();
 
-const camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.1, 450);
-camera.position.set(-70, 2.2, 60);
+const camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.1, 2500);
+camera.position.set(-70, 1.8, 56);
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setSize(window.innerWidth, window.innerHeight);
@@ -156,7 +162,8 @@ dayNight.attachWorldLights(mapGen.roads.lampPositions, mapGen.roads.pavedMateria
 let yaw = 0;
 let pitch = 0;
 let velocityY = 0;
-let debugVisible = true;
+let debugVisible = false;
+let f2Visible = false;
 const keys = new Set<string>();
 
 function openBuildingModal(id: string, name: string, district: string): void {
@@ -272,6 +279,13 @@ document.addEventListener('keydown', (e) => {
     colliderWireframes.visible = debugVisible;
     patrolDebugOverlay.visible = debugVisible;
     if (navDebugPoints) navDebugPoints.visible = debugVisible;
+  } else if (e.code === 'F2') {
+    e.preventDefault();
+    f2Visible = !f2Visible;
+    f2Panel.style.display = f2Visible ? 'block' : 'none';
+  } else if (e.code === 'F3') {
+    e.preventDefault();
+    mapGen.loadAllChunks = !mapGen.loadAllChunks;
   } else if (e.code === 'KeyE') {
     triggerPrimaryInteraction();
   } else if (e.code === 'KeyM') {
@@ -359,7 +373,7 @@ function animate(now: number): void {
     }
     postFx.render(activeInt.scene, camera, now / 1000);
   } else {
-    activeChunks = mapGen.updateStreaming(camera.position.x, camera.position.z, 3, camera);
+    activeChunks = mapGen.updateStreaming(camera.position.x, camera.position.z, 5, camera);
     dayNight.update(dt, camera.position.x, camera.position.z);
     mapGen.terrain.updateWater(now / 1000);
     mapGen.props.updateTrain(dt);
@@ -431,6 +445,38 @@ function animate(now: number): void {
       : `District: ${d?.name ?? 'Open Water / Border'}`;
     coordsEl.textContent = `Pos: ${camera.position.x.toFixed(1)}, ${camera.position.y.toFixed(1)}, ${camera.position.z.toFixed(1)}`;
     chunksEl.textContent = `Active Chunks: ${activeChunks} / ${mapGen.chunks.size}`;
+  }
+
+  if (f2Visible) {
+    let meshCount = 0;
+    let instCount = 0;
+    let instTotal = 0;
+    let lightCount = 0;
+    scene.traverse((o) => {
+      if (o instanceof THREE.InstancedMesh) {
+        instCount++;
+        instTotal += o.count;
+      } else if (o instanceof THREE.Mesh) {
+        meshCount++;
+      } else if (o instanceof THREE.Light) {
+        lightCount++;
+      }
+    });
+    const terrainH = mapGen.terrain.getHeightAt(camera.position.x, camera.position.z);
+    const fogD =
+      scene.fog instanceof THREE.Fog
+        ? `${scene.fog.near}..${scene.fog.far}`
+        : scene.fog instanceof THREE.FogExp2
+          ? scene.fog.density.toFixed(4)
+          : 'none';
+    const { calls, triangles } = renderer.info.render;
+    f2Body.innerHTML = `
+      <div>Cam: (${camera.position.x.toFixed(1)}, ${camera.position.y.toFixed(1)}, ${camera.position.z.toFixed(1)}) near=${camera.near} far=${camera.far} fov=${camera.fov}</div>
+      <div>TerrainH: ${terrainH.toFixed(2)} | Chunks: ${activeChunks}/${mapGen.chunks.size}</div>
+      <div>Meshes: ${meshCount} | Instanced: ${instCount} (${instTotal} instances)</div>
+      <div>Calls: ${calls} | Tris: ${triangles} | Lights: ${lightCount} | Fog: ${fogD}</div>
+      <div>map.json: ${mapConfig.districts.length} districts, ${mapConfig.roads.length} roads, ${mapConfig.buildingLots.length} lots (${mapGen.buildingColliders.length} total), ${mapConfig.pois.length} POIs</div>
+    `;
   }
 }
 
