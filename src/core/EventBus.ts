@@ -1,3 +1,4 @@
+import type { BatchData, BrewingStationType, StationMachineState } from '../brewing/types';
 import type { DistrictId, PoiConfig, Vec2 } from '../world/types';
 
 export interface WorldEventMap {
@@ -6,6 +7,11 @@ export interface WorldEventMap {
   WAYPOINT_SET: { position: Vec2; label: string; path: Vec2[] };
   DOOR_OPEN: { poi: PoiConfig };
   BUILDING_INSPECT: { id: string; name: string; district: DistrictId; owner: string; rent: number; risk: string };
+  STATION_STARTED: { stationId: string; stationType: BrewingStationType; recipeId: string };
+  STATION_DONE: { stationId: string; stationType: BrewingStationType; batch: BatchData };
+  STATION_FAILED: { stationId: string; stationType: BrewingStationType; reason: string; state: StationMachineState };
+  BATCH_COLLECTED: { stationId: string; itemId: string; qty: number; batch?: BatchData };
+  HEAT_CONTRIBUTION: { stationId: string; amountPerHour: number; noise: number; smoke: number };
 }
 
 type Listener<T> = (payload: T) => void;

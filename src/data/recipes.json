@@ -1,0 +1,172 @@
+{
+  "version": 1,
+  "recipes": [
+    {
+      "id": "mash_corn_basic",
+      "name": "Corn & Sugar Mash",
+      "stationType": "mash_tub",
+      "inputs": [
+        { "itemId": "corn", "amount": 2, "minQuality": 0 },
+        { "itemId": "sugar", "amount": 1, "minQuality": 0 },
+        { "itemId": "water", "amount": 1, "minQuality": 0 }
+      ],
+      "optionalExtras": [
+        { "itemId": "honey", "flavorShift": "sweet", "qualityBonus": 6, "variantName": "Honey Corn Mash" },
+        { "itemId": "rye", "flavorShift": "spicy", "qualityBonus": 5, "variantName": "Rye-Spiked Mash" }
+      ],
+      "output": { "itemId": "raw_mash", "amount": 1 },
+      "durationMinutes": 20,
+      "requiredUnlock": null,
+      "tuning": { "idealTemp": 68, "tempTolerance": 12, "basePurity": 58, "baseAbv": 8, "accidentChance": 0.04 }
+    },
+    {
+      "id": "ferment_wash",
+      "name": "Ferment Wash",
+      "stationType": "fermenter",
+      "inputs": [
+        { "itemId": "raw_mash", "amount": 1, "minQuality": 0 },
+        { "itemId": "yeast", "amount": 1, "minQuality": 0 }
+      ],
+      "optionalExtras": [],
+      "output": { "itemId": "wash", "amount": 1 },
+      "durationMinutes": 45,
+      "requiredUnlock": null,
+      "tuning": { "idealTemp": 28, "tempTolerance": 8, "basePurity": 65, "baseAbv": 14, "accidentChance": 0.05 }
+    },
+    {
+      "id": "distill_moonshine",
+      "name": "Distill Raw Moonshine",
+      "stationType": "pot_still",
+      "inputs": [
+        { "itemId": "wash", "amount": 1, "minQuality": 0 },
+        { "itemId": "water", "amount": 1, "minQuality": 0 }
+      ],
+      "optionalExtras": [
+        { "itemId": "honey", "flavorShift": "sweet", "qualityBonus": 8, "variantName": "Honey Shine" }
+      ],
+      "output": { "itemId": "raw_moonshine", "amount": 1 },
+      "durationMinutes": 35,
+      "requiredUnlock": null,
+      "tuning": { "idealTemp": 82, "tempTolerance": 10, "basePurity": 74, "baseAbv": 52, "accidentChance": 0.12 }
+    },
+    {
+      "id": "distill_bathtub_gin",
+      "name": "Infuse Bathtub Gin",
+      "stationType": "pot_still",
+      "inputs": [
+        { "itemId": "wash", "amount": 1, "minQuality": 20 },
+        { "itemId": "juniper", "amount": 1, "minQuality": 0 },
+        { "itemId": "water", "amount": 1, "minQuality": 0 }
+      ],
+      "optionalExtras": [
+        { "itemId": "malted_barley", "flavorShift": "smooth", "qualityBonus": 6, "variantName": "Velvet Bathtub Gin" }
+      ],
+      "output": { "itemId": "bathtub_gin", "amount": 1 },
+      "durationMinutes": 40,
+      "requiredUnlock": null,
+      "tuning": { "idealTemp": 80, "tempTolerance": 9, "basePurity": 76, "baseAbv": 46, "accidentChance": 0.1 }
+    },
+    {
+      "id": "age_whiskey",
+      "name": "Age Whiskey in Oak",
+      "stationType": "barrel_rack",
+      "inputs": [
+        { "itemId": "raw_moonshine", "amount": 1, "minQuality": 25 }
+      ],
+      "optionalExtras": [
+        { "itemId": "rye", "flavorShift": "spicy", "qualityBonus": 7, "variantName": "Spiced Rye Whiskey" }
+      ],
+      "output": { "itemId": "aged_whiskey", "amount": 1 },
+      "durationMinutes": 120,
+      "requiredUnlock": null,
+      "tuning": { "idealTemp": 18, "tempTolerance": 15, "basePurity": 84, "baseAbv": 48, "accidentChance": 0.02 }
+    },
+    {
+      "id": "bottle_moonshine",
+      "name": "Bottle Moonshine",
+      "stationType": "bottling_table",
+      "inputs": [
+        { "itemId": "raw_moonshine", "amount": 1, "minQuality": 0 },
+        { "itemId": "empty_bottle", "amount": 1, "minQuality": 0 },
+        { "itemId": "cork", "amount": 1, "minQuality": 0 }
+      ],
+      "optionalExtras": [],
+      "output": { "itemId": "bottled_moonshine", "amount": 1 },
+      "durationMinutes": 10,
+      "requiredUnlock": null,
+      "tuning": { "idealTemp": 20, "tempTolerance": 20, "basePurity": 80, "baseAbv": 52, "accidentChance": 0.01 }
+    },
+    {
+      "id": "bottle_whiskey",
+      "name": "Bottle Aged Whiskey",
+      "stationType": "bottling_table",
+      "inputs": [
+        { "itemId": "aged_whiskey", "amount": 1, "minQuality": 0 },
+        { "itemId": "empty_bottle", "amount": 1, "minQuality": 0 },
+        { "itemId": "cork", "amount": 1, "minQuality": 0 }
+      ],
+      "optionalExtras": [],
+      "output": { "itemId": "bottled_whiskey", "amount": 1 },
+      "durationMinutes": 10,
+      "requiredUnlock": null,
+      "tuning": { "idealTemp": 20, "tempTolerance": 20, "basePurity": 86, "baseAbv": 48, "accidentChance": 0.01 }
+    },
+    {
+      "id": "bottle_gin",
+      "name": "Bottle Bathtub Gin",
+      "stationType": "bottling_table",
+      "inputs": [
+        { "itemId": "bathtub_gin", "amount": 1, "minQuality": 0 },
+        { "itemId": "empty_bottle", "amount": 1, "minQuality": 0 },
+        { "itemId": "cork", "amount": 1, "minQuality": 0 }
+      ],
+      "optionalExtras": [],
+      "output": { "itemId": "bottled_gin", "amount": 1 },
+      "durationMinutes": 10,
+      "requiredUnlock": null,
+      "tuning": { "idealTemp": 20, "tempTolerance": 20, "basePurity": 82, "baseAbv": 46, "accidentChance": 0.01 }
+    },
+    {
+      "id": "label_moonshine",
+      "name": "Label Moonshine",
+      "stationType": "labeling_table",
+      "inputs": [
+        { "itemId": "bottled_moonshine", "amount": 1, "minQuality": 0 },
+        { "itemId": "label_paper", "amount": 1, "minQuality": 0 }
+      ],
+      "optionalExtras": [],
+      "output": { "itemId": "bottled_moonshine", "amount": 1 },
+      "durationMinutes": 6,
+      "requiredUnlock": null,
+      "tuning": { "idealTemp": 20, "tempTolerance": 20, "basePurity": 85, "baseAbv": 52, "accidentChance": 0.0 }
+    },
+    {
+      "id": "label_whiskey",
+      "name": "Label Aged Whiskey",
+      "stationType": "labeling_table",
+      "inputs": [
+        { "itemId": "bottled_whiskey", "amount": 1, "minQuality": 0 },
+        { "itemId": "label_paper", "amount": 1, "minQuality": 0 }
+      ],
+      "optionalExtras": [],
+      "output": { "itemId": "bottled_whiskey", "amount": 1 },
+      "durationMinutes": 6,
+      "requiredUnlock": null,
+      "tuning": { "idealTemp": 20, "tempTolerance": 20, "basePurity": 88, "baseAbv": 48, "accidentChance": 0.0 }
+    },
+    {
+      "id": "label_gin",
+      "name": "Label Bathtub Gin",
+      "stationType": "labeling_table",
+      "inputs": [
+        { "itemId": "bottled_gin", "amount": 1, "minQuality": 0 },
+        { "itemId": "label_paper", "amount": 1, "minQuality": 0 }
+      ],
+      "optionalExtras": [],
+      "output": { "itemId": "bottled_gin", "amount": 1 },
+      "durationMinutes": 6,
+      "requiredUnlock": null,
+      "tuning": { "idealTemp": 20, "tempTolerance": 20, "basePurity": 85, "baseAbv": 46, "accidentChance": 0.0 }
+    }
+  ]
+}

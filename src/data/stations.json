@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "stations": [
+    {
+      "id": "mash_tub",
+      "name": "Oak Mash Tub",
+      "inputSlots": 4,
+      "outputSlots": 2,
+      "supportedRecipes": ["mash_corn_basic"],
+      "speed": 1.0,
+      "noise": 0.2,
+      "smoke": 0.15,
+      "heatPerHour": 2.5,
+      "upgradeTiers": [
+        { "tier": 1, "name": "Cedar Paddle Tub", "speedMult": 1.0, "cost": 0 },
+        { "tier": 2, "name": "Copper-Jacketed Tun", "speedMult": 1.35, "cost": 140 }
+      ]
+    },
+    {
+      "id": "fermenter",
+      "name": "Fermenter Vat",
+      "inputSlots": 3,
+      "outputSlots": 2,
+      "supportedRecipes": ["ferment_wash"],
+      "speed": 1.0,
+      "noise": 0.1,
+      "smoke": 0.05,
+      "heatPerHour": 1.5,
+      "upgradeTiers": [
+        { "tier": 1, "name": "Open Stave Vat", "speedMult": 1.0, "cost": 0 },
+        { "tier": 2, "name": "Airlock Cypress Vat", "speedMult": 1.4, "cost": 180 }
+      ]
+    },
+    {
+      "id": "pot_still",
+      "name": "Copper Pot Still",
+      "inputSlots": 4,
+      "outputSlots": 2,
+      "supportedRecipes": ["distill_moonshine", "distill_bathtub_gin"],
+      "speed": 1.0,
+      "noise": 0.55,
+      "smoke": 0.75,
+      "heatPerHour": 8.0,
+      "upgradeTiers": [
+        { "tier": 1, "name": "10-Gallon Copper Still", "speedMult": 1.0, "cost": 0 },
+        { "tier": 2, "name": "Double-Thumper Column", "speedMult": 1.5, "cost": 260 }
+      ]
+    },
+    {
+      "id": "barrel_rack",
+      "name": "Oak Barrel Rack",
+      "inputSlots": 2,
+      "outputSlots": 2,
+      "supportedRecipes": ["age_whiskey"],
+      "speed": 1.0,
+      "noise": 0.0,
+      "smoke": 0.0,
+      "heatPerHour": 0.5,
+      "upgradeTiers": [
+        { "tier": 1, "name": "2-Cask Pine Rack", "speedMult": 1.0, "cost": 0 },
+        { "tier": 2, "name": "Charred Bourbon Rack", "speedMult": 1.3, "cost": 220 }
+      ]
+    },
+    {
+      "id": "bottling_table",
+      "name": "Bottling Table",
+      "inputSlots": 3,
+      "outputSlots": 2,
+      "supportedRecipes": ["bottle_moonshine", "bottle_whiskey", "bottle_gin"],
+      "speed": 1.0,
+      "noise": 0.25,
+      "smoke": 0.0,
+      "heatPerHour": 0.8,
+      "upgradeTiers": [
+        { "tier": 1, "name": "Hand-Funnel Bench", "speedMult": 1.0, "cost": 0 },
+        { "tier": 2, "name": "Twin-Spout Filler", "speedMult": 1.45, "cost": 160 }
+      ]
+    },
+    {
+      "id": "labeling_table",
+      "name": "Labeling Table",
+      "inputSlots": 2,
+      "outputSlots": 2,
+      "supportedRecipes": ["label_moonshine", "label_whiskey", "label_gin"],
+      "speed": 1.0,
+      "noise": 0.1,
+      "smoke": 0.0,
+      "heatPerHour": 0.5,
+      "upgradeTiers": [
+        { "tier": 1, "name": "Paste & Brush Desk", "speedMult": 1.0, "cost": 0 },
+        { "tier": 2, "name": "Brass Roller Press", "speedMult": 1.5, "cost": 150 }
+      ]
+    }
+  ]
+}

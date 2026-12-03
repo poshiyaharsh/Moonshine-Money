@@ -143,34 +143,129 @@ export class InteriorManager {
       { id: 'wall_e', minX: 5.85, maxX: 6.3, minY: 0, maxY: 4, minZ: -5, maxZ: 5 }
     ];
 
-    // Copper pot still + condenser
+    // Copper pot still + condenser (cellar_pot_still)
+    const stillGroup = new THREE.Group();
+    stillGroup.position.set(-3.4, 0, -3.2);
+    stillGroup.userData.interactMeta = {
+      kind: 'prop',
+      id: 'cellar_pot_still',
+      name: 'Copper Pot Still',
+      typeLabel: 'Brewing Station',
+      district: poi.district
+    };
     const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.72, 1.15, 14), copperMat);
-    pot.position.set(-3.4, 0.575, -3.2);
+    pot.position.set(0, 0.575, 0);
     pot.castShadow = true;
     const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.32, 0.85, 10), copperMat);
-    neck.position.set(-3.4, 1.55, -3.2);
+    neck.position.set(0, 1.55, 0);
     const condenser = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.9, 10), ironMat);
-    condenser.position.set(-2.2, 0.45, -3.2);
-    scene.add(pot, neck, condenser);
+    condenser.position.set(1.2, 0.45, 0);
+    stillGroup.add(pot, neck, condenser);
+    scene.add(stillGroup);
     boxes.push({ id: 'still', minX: -4.2, maxX: -1.8, minY: 0, maxY: 2.2, minZ: -4.0, maxZ: -2.4 });
 
-    // Oak barrels along the back-right wall
-    for (let i = 0; i < 3; i++) {
-      const bx = 0.6 + i * 1.45;
+    // Oak Mash Tub (west wall)
+    const mashGroup = new THREE.Group();
+    mashGroup.position.set(-4.5, 0, 0.2);
+    mashGroup.userData.interactMeta = {
+      kind: 'prop',
+      id: 'cellar_mash_tub',
+      name: 'Oak Mash Tub',
+      typeLabel: 'Brewing Station',
+      district: poi.district
+    };
+    const mashTub = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.62, 0.95, 14), woodMat);
+    mashTub.position.y = 0.475;
+    mashTub.castShadow = true;
+    mashGroup.add(mashTub);
+    scene.add(mashGroup);
+    boxes.push({ id: 'mash_tub', minX: -5.3, maxX: -3.7, minY: 0, maxY: 1.2, minZ: -0.6, maxZ: 1.0 });
+
+    // Fermenter Vat (north-west)
+    const fermGroup = new THREE.Group();
+    fermGroup.position.set(-4.5, 0, -1.5);
+    fermGroup.userData.interactMeta = {
+      kind: 'prop',
+      id: 'cellar_fermenter',
+      name: 'Fermenter Vat',
+      typeLabel: 'Brewing Station',
+      district: poi.district
+    };
+    const vat = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.56, 1.35, 14), woodMat);
+    vat.position.y = 0.675;
+    vat.castShadow = true;
+    fermGroup.add(vat);
+    scene.add(fermGroup);
+    boxes.push({ id: 'fermenter', minX: -5.2, maxX: -3.8, minY: 0, maxY: 1.5, minZ: -2.2, maxZ: -0.8 });
+
+    // Oak Barrel Rack along the back-right wall (cellar_barrel_rack)
+    const rackGroup = new THREE.Group();
+    rackGroup.position.set(2.0, 0, -3.7);
+    rackGroup.userData.interactMeta = {
+      kind: 'prop',
+      id: 'cellar_barrel_rack',
+      name: 'Oak Barrel Rack',
+      typeLabel: 'Aging Station',
+      district: poi.district
+    };
+    for (let i = -1; i <= 1; i++) {
       const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 1.1, 12), woodMat);
-      barrel.position.set(bx, 0.55, -3.7);
+      barrel.position.set(i * 1.45, 0.55, 0);
       barrel.castShadow = true;
-      scene.add(barrel);
-      boxes.push({
-        id: `barrel_${i}`,
-        minX: bx - 0.5,
-        maxX: bx + 0.5,
-        minY: 0,
-        maxY: 1.2,
-        minZ: -4.2,
-        maxZ: -3.2
-      });
+      rackGroup.add(barrel);
     }
+    scene.add(rackGroup);
+    boxes.push({ id: 'barrel_rack', minX: 0.0, maxX: 4.0, minY: 0, maxY: 1.2, minZ: -4.2, maxZ: -3.2 });
+
+    // Bottling Table (east-south)
+    const bottleTable = new THREE.Group();
+    bottleTable.position.set(4.5, 0, 1.8);
+    bottleTable.userData.interactMeta = {
+      kind: 'prop',
+      id: 'cellar_bottling_table',
+      name: 'Bottling Table',
+      typeLabel: 'Brewing Station',
+      district: poi.district
+    };
+    const btMesh = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.88, 1.8), woodMat);
+    btMesh.position.y = 0.44;
+    btMesh.castShadow = true;
+    bottleTable.add(btMesh);
+    scene.add(bottleTable);
+    boxes.push({ id: 'bottling_table', minX: 3.8, maxX: 5.2, minY: 0, maxY: 1.1, minZ: 0.8, maxZ: 2.8 });
+
+    // Labeling Table (south-east)
+    const labelTable = new THREE.Group();
+    labelTable.position.set(4.5, 0, 3.7);
+    labelTable.userData.interactMeta = {
+      kind: 'prop',
+      id: 'cellar_labeling_table',
+      name: 'Labeling Table',
+      typeLabel: 'Brewing Station',
+      district: poi.district
+    };
+    const ltMesh = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.88, 1.4), woodMat);
+    ltMesh.position.y = 0.44;
+    ltMesh.castShadow = true;
+    labelTable.add(ltMesh);
+    scene.add(labelTable);
+    boxes.push({ id: 'labeling_table', minX: 3.8, maxX: 5.2, minY: 0, maxY: 1.1, minZ: 2.9, maxZ: 4.5 });
+
+    // Supplier Order Crate (south-west)
+    const supCrate = new THREE.Group();
+    supCrate.position.set(-4.5, 0, 3.2);
+    supCrate.userData.interactMeta = {
+      kind: 'prop',
+      id: 'cellar_supplier',
+      name: 'Supplier Catalog Crate',
+      typeLabel: 'Buy Ingredients [B]',
+      district: poi.district
+    };
+    const scMesh = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.85, 1.1), woodMat);
+    scMesh.position.y = 0.425;
+    supCrate.add(scMesh);
+    scene.add(supCrate);
+    boxes.push({ id: 'sup_crate', minX: -5.1, maxX: -3.9, minY: 0, maxY: 1.0, minZ: 2.6, maxZ: 3.8 });
 
     // Wooden shelves with moonshine bottles on the east wall
     addBox(0.9, 2.2, 3.8, 5.1, 1.1, -1.2, woodMat);

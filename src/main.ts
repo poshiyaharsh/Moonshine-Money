@@ -1,6 +1,15 @@
 import * as THREE from 'three';
+import { BrewingInventory } from './brewing/BrewingInventory';
+import { BrewingManager } from './brewing/BrewingManager';
+import { BrewingUI } from './brewing/BrewingUI';
+import { RecipeSystem } from './brewing/RecipeSystem';
+import { SaveSystem } from './brewing/SaveSystem';
 import { EventBus } from './core/EventBus';
+import brandsJson from './data/brands.json';
+import itemsJson from './data/items.json';
 import mapJson from './data/map.json';
+import recipesJson from './data/recipes.json';
+import stationsJson from './data/stations.json';
 import { DayNightController } from './world/DayNight';
 import { findDistrictAt } from './world/District';
 import { InteractionRaycaster } from './world/InteractionRaycaster';
@@ -158,6 +167,30 @@ const dayNight = new DayNightController(
 );
 dayNight.attachWorldLights(mapGen.roads.lampPositions, mapGen.roads.pavedMaterial);
 
+// Brewing & Station System
+const recipeSystem = new RecipeSystem(itemsJson, recipesJson, stationsJson, brandsJson);
+const brewingManager = new BrewingManager(recipeSystem, eventBus);
+const brewingInventory = new BrewingInventory(16, recipeSystem);
+// Seed starter ingredients so the player can test brewing immediately in the cellar
+brewingInventory.addItem({ itemId: 'corn', qty: 4, quality: 75 });
+brewingInventory.addItem({ itemId: 'sugar', qty: 2, quality: 75 });
+brewingInventory.addItem({ itemId: 'water', qty: 4, quality: 80 });
+brewingInventory.addItem({ itemId: 'yeast', qty: 2, quality: 80 });
+brewingInventory.addItem({ itemId: 'empty_bottle', qty: 2, quality: 80 });
+brewingInventory.addItem({ itemId: 'cork', qty: 2, quality: 80 });
+brewingInventory.addItem({ itemId: 'label_paper', qty: 2, quality: 80 });
+
+const saveSystem = new SaveSystem();
+const brewingUI = new BrewingUI(
+  app,
+  brewingManager,
+  brewingInventory,
+  saveSystem,
+  () => dayNight.gameHour,
+  (h) => dayNight.setTimeOfDay(h),
+  () => renderer.domElement.requestPointerLock()
+);
+
 // Minimal first-person test controller
 let yaw = 0;
 let pitch = 0;
@@ -215,6 +248,16 @@ function openBuildingModal(id: string, name: string, district: string): void {
 function triggerPrimaryInteraction(): void {
   const activeInt = interiorManager.getActiveInterior();
   if (activeInt) {
+    const hit = interactionRay.getCurrentHit();
+    if (hit?.kind === 'prop') {
+      if (hit.id === 'cellar_supplier') {
+        brewingUI.openShop();
+        return;
+      }
+      if (brewingUI.openStation(hit.id)) {
+        return;
+      }
+    }
     const distToTrapdoor = Math.hypot(
       camera.position.x - activeInt.trapdoorPos.x,
       camera.position.z - activeInt.trapdoorPos.z
@@ -251,7 +294,7 @@ function triggerPrimaryInteraction(): void {
 }
 
 renderer.domElement.addEventListener('click', () => {
-  if (worldMap.isOpen() || bldgBackdropEl.classList.contains('open')) return;
+  if (worldMap.isOpen() || bldgBackdropEl.classList.contains('open') || brewingUI.isModalOpen()) return;
   if (document.pointerLockElement !== renderer.domElement) {
     renderer.domElement.requestPointerLock();
   } else {
@@ -270,7 +313,9 @@ document.addEventListener('mousemove', (e) => {
 
 document.addEventListener('keydown', (e) => {
   keys.add(e.code);
-  if (e.code === 'Escape' && bldgBackdropEl.classList.contains('open')) {
+  if (e.code === 'Escape' && brewingUI.isModalOpen()) {
+    brewingUI.closeModal();
+  } else if (e.code === 'Escape' && bldgBackdropEl.classList.contains('open')) {
     bldgBackdropEl.classList.remove('open');
   } else if (e.code === 'F1') {
     e.preventDefault();
@@ -285,15 +330,22 @@ document.addEventListener('keydown', (e) => {
     f2Panel.style.display = f2Visible ? 'block' : 'none';
   } else if (e.code === 'F3') {
     e.preventDefault();
+    brewingUI.toggleF3Debug();
+  } else if (e.code === 'F4') {
+    e.preventDefault();
     mapGen.loadAllChunks = !mapGen.loadAllChunks;
-  } else if (e.code === 'KeyE') {
+  } else if (e.code === 'KeyB' && !brewingUI.isModalOpen()) {
+    brewingUI.openShop();
+  } else if (e.code === 'KeyE' && !brewingUI.isModalOpen()) {
     triggerPrimaryInteraction();
-  } else if (e.code === 'KeyM') {
+  } else if (e.code === 'KeyM' && !brewingUI.isModalOpen()) {
     const nextOpen = !worldMap.isOpen();
     if (nextOpen) document.exitPointerLock();
     worldMap.setOpen(nextOpen);
   } else if (e.code === 'KeyT') {
     dayNight.setTimeOfDay(dayNight.gameHour + 2);
+    brewingManager.update(120);
+    brewingUI.refresh();
   } else if (e.code === 'KeyR') {
     dayNight.setRainEnabled(!dayNight.getWeatherState().rainEnabled);
   } else if (e.code === 'KeyG') {
@@ -358,9 +410,32 @@ function animate(now: number): void {
     velocityY = 0;
   }
 
+  // Advance brewing stations using the in-game clock (realSecondsPerGameHour -> 60 in-game minutes)
+  const deltaGameMinutes = (dt / Math.max(1, mapConfig.dayNight.realSecondsPerGameHour)) * 60;
+  brewingManager.update(deltaGameMinutes);
+  if (brewingUI.isModalOpen()) {
+    brewingUI.refresh();
+  }
+
   let activeChunks = 0;
   if (activeInt) {
     // Exterior world is paused & unloaded while inside an interior
+    const hit = !brewingUI.isModalOpen()
+      ? interactionRay.update(camera, activeInt.scene.children)
+      : null;
+    if (hit?.kind === 'prop') {
+      const st = brewingManager.getStation(hit.id);
+      if (st) {
+        hoverTooltipEl.style.display = 'block';
+        hoverTooltipEl.textContent = `[E] ${st.def.name} • ${st.state}${st.state === 'Running' ? ` (${st.getRemainingMinutes()}m)` : ''}`;
+      } else {
+        hoverTooltipEl.style.display = 'block';
+        hoverTooltipEl.textContent = `[E] ${hit.name}: ${hit.typeLabel}`;
+      }
+    } else {
+      hoverTooltipEl.style.display = 'none';
+    }
+
     const distTrap = Math.hypot(
       camera.position.x - activeInt.trapdoorPos.x,
       camera.position.z - activeInt.trapdoorPos.z

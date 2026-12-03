@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "brands": [
+    { "id": "harlow_lightning", "name": "Harlow Bay White Lightning", "labelStyle": "stamped_kraft", "priceTier": 1.0 },
+    { "id": "velvet_key_reserve", "name": "Velvet Key Reserve", "labelStyle": "gold_foil", "priceTier": 1.25 },
+    { "id": "hollow_creek_special", "name": "Hollow Creek Old #7", "labelStyle": "charred_crest", "priceTier": 1.4 }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "items": [
+    { "id": "corn", "name": "Cracked Corn", "type": "ingredient", "stackSize": 20, "basePrice": 4, "iconKey": "corn", "description": "Golden dent corn for classic Prohibition mash." },
+    { "id": "sugar", "name": "Cane Sugar", "type": "ingredient", "stackSize": 20, "basePrice": 3, "iconKey": "sugar", "description": "Boosts fermentable yield and ABV." },
+    { "id": "rye", "name": "Winter Rye", "type": "ingredient", "stackSize": 20, "basePrice": 6, "iconKey": "rye", "description": "Adds peppery rye character for whiskey." },
+    { "id": "malted_barley", "name": "Malted Barley", "type": "ingredient", "stackSize": 20, "basePrice": 7, "iconKey": "barley", "description": "Enzymes for converting grain starch to sugar." },
+    { "id": "yeast", "name": "Distiller's Yeast", "type": "ingredient", "stackSize": 20, "basePrice": 5, "iconKey": "yeast", "description": "Active culture that turns mash into wash." },
+    { "id": "water", "name": "Spring Water", "type": "ingredient", "stackSize": 20, "basePrice": 1, "iconKey": "water", "description": "Clean water needed for mashing and dilution." },
+    { "id": "juniper", "name": "Juniper Berries", "type": "ingredient", "stackSize": 15, "basePrice": 9, "iconKey": "juniper", "description": "Botanical spice for bathtub gin." },
+    { "id": "honey", "name": "Wildflower Honey", "type": "ingredient", "stackSize": 15, "basePrice": 10, "iconKey": "honey", "description": "Smooth floral sweetness for honey shine." },
+    { "id": "copper_pipe", "name": "Copper Pipe", "type": "tool", "stackSize": 10, "basePrice": 18, "iconKey": "copper", "description": "Spare coil for repairing or upgrading stills." },
+    { "id": "empty_bottle", "name": "Empty Bottle", "type": "ingredient", "stackSize": 24, "basePrice": 2, "iconKey": "bottle_empty", "description": "Clear glass pint bottle ready for filling." },
+    { "id": "cork", "name": "Bottle Cork", "type": "ingredient", "stackSize": 30, "basePrice": 1, "iconKey": "cork", "description": "Tight cork stopper to seal spirits." },
+    { "id": "label_paper", "name": "Label Paper", "type": "ingredient", "stackSize": 30, "basePrice": 2, "iconKey": "label", "description": "Printed Prohibition label stock." },
+    { "id": "oak_barrel", "name": "Charred Oak Barrel", "type": "tool", "stackSize": 4, "basePrice": 32, "iconKey": "barrel", "description": "Seasoned cask for aging whiskey." },
+
+    { "id": "raw_mash", "name": "Raw Mash", "type": "intermediate", "stackSize": 10, "basePrice": 12, "iconKey": "mash", "description": "Sweet cooked grain mash ready to ferment." },
+    { "id": "wash", "name": "Fermented Wash", "type": "intermediate", "stackSize": 10, "basePrice": 20, "iconKey": "wash", "description": "Bubbling low-alcohol wash ready for the still." },
+
+    { "id": "raw_moonshine", "name": "Raw Moonshine", "type": "product", "stackSize": 12, "basePrice": 38, "iconKey": "moonshine", "description": "Clear high-proof white lightning straight from the still." },
+    { "id": "aged_whiskey", "name": "Aged Whiskey", "type": "product", "stackSize": 12, "basePrice": 68, "iconKey": "whiskey", "description": "Amber oak-aged rye & corn whiskey." },
+    { "id": "bathtub_gin", "name": "Bathtub Gin", "type": "product", "stackSize": 12, "basePrice": 56, "iconKey": "gin", "description": "Juniper-infused bootleg gin." },
+
+    { "id": "bottled_moonshine", "name": "Bottled Moonshine", "type": "product", "stackSize": 12, "basePrice": 52, "iconKey": "bottled_shine", "description": "Corked pint of Harlow Bay moonshine." },
+    { "id": "bottled_whiskey", "name": "Bottled Aged Whiskey", "type": "product", "stackSize": 12, "basePrice": 92, "iconKey": "bottled_whiskey", "description": "Corked and labeled aged whiskey." },
+    { "id": "bottled_gin", "name": "Bottled Bathtub Gin", "type": "product", "stackSize": 12, "basePrice": 74, "iconKey": "bottled_gin", "description": "Corked and labeled bathtub gin." }
+  ]
+}
