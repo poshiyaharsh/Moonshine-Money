@@ -124,7 +124,8 @@ export function buildProps(
 
   // 2. District-specific prop scatter
   for (const d of districts) {
-    const count = Math.round(35 * d.style.propDensity);
+    const baseCount = d.id === 'downtown' ? 85 : 35;
+    const count = Math.round(baseCount * d.style.propDensity);
     for (let i = 0; i < count; i++) {
       const x = rng.range(d.bounds.minX + 8, d.bounds.maxX - 8);
       const z = rng.range(d.bounds.minZ + 8, d.bounds.maxZ - 8);
@@ -158,6 +159,18 @@ export function buildProps(
           propColliders.push({ id: `tree_${trees.length}`, minX: x - 0.5, maxX: x + 0.5, minY: y, maxY: y + 5, minZ: z - 0.5, maxZ: z + 0.5 });
         } else {
           fences.push({ x, y: y + 0.55, z, rotY, scale: 1 });
+        }
+      } else if (d.id === 'downtown') {
+        // Denser Downtown alley & street props (crates, barrels, trash cans, bottles)
+        if (rng.chance(0.32)) {
+          trashCans.push({ x, y: y + 0.45, z, rotY, scale: 1 });
+        } else if (rng.chance(0.5)) {
+          crates.push({ x, y: y + 0.55, z, rotY, scale: rng.range(0.8, 1.15) });
+          propColliders.push({ id: `dt_crate_${crates.length}`, minX: x - 0.6, maxX: x + 0.6, minY: y, maxY: y + 1.1, minZ: z - 0.6, maxZ: z + 0.6 });
+        } else if (rng.chance(0.65)) {
+          barrels.push({ x, y: y + 0.48, z, rotY, scale: 1 });
+        } else {
+          bottles.push({ x, y: y + 0.18, z, rotY, scale: 1 });
         }
       } else {
         // City districts: trash cans, barrels, bottles

@@ -37,8 +37,15 @@ export class MapGenerator {
   public readonly props: PropsBuildResult;
   public readonly navGrid: NavGrid;
   public readonly colliders: SpatialColliderGrid;
+  public readonly buildingLods: THREE.LOD[] = [];
 
   private readonly chunkSize: number;
+  private readonly chunkBoxMap = new Map<string, THREE.Box3>();
+  private readonly frustum = new THREE.Frustum();
+  private readonly projScreenMatrix = new THREE.Matrix4();
+  private readonly poiMatCache = new Map<PoiType, THREE.MeshStandardMaterial>();
+  private readonly poiPostGeo = new THREE.CylinderGeometry(0.18, 0.24, 1.4, 8);
+  private readonly poiDiamondGeo = new THREE.OctahedronGeometry(0.42);
 
   /**
    * Builds the world terrain, roads, buildings, and POIs from the given MapConfig.
@@ -56,13 +63,14 @@ export class MapGenerator {
     this.roads = buildRoadNetwork(config);
     this.rootGroup.add(this.roads.group);
 
-    // Generate buildings into 50x50 chunks
+    // Generate buildings into 50x50 chunks with LOD
     for (const lot of config.buildingLots) {
       const district = findDistrictAt(this.districts, lot.x, lot.z);
       const groundY = Math.max(0, this.terrain.getHeightAt(lot.x, lot.z));
       const bldg = this.buildingGenerator.generate(lot, district, this.rng, groundY);
       this.buildingColliders.push(bldg.collider);
-      this.addToChunk(lot.x, lot.z, bldg.group);
+      this.buildingLods.push(bldg.lod);
+      this.addToChunk(lot.x, lot.z, bldg.lod);
     }
 
     // Generate POI markers into chunks
@@ -121,24 +129,60 @@ export class MapGenerator {
         }
       };
       this.chunks.set(key, chunk);
+      this.chunkBoxMap.set(
+        key,
+        new THREE.Box3(
+          new THREE.Vector3(chunk.bounds.minX, -5, chunk.bounds.minZ),
+          new THREE.Vector3(chunk.bounds.maxX, 45, chunk.bounds.maxZ)
+        )
+      );
       this.rootGroup.add(group);
     }
     chunk.group.add(object);
   }
 
   /**
-   * Enables only chunks within `radiusChunks` of the player's current chunk for 60 FPS streaming.
+   * Enables only chunks within `radiusChunks` (and inside camera frustum if provided) and updates LODs.
    */
-  updateStreaming(playerX: number, playerZ: number, radiusChunks = 4): number {
+  updateStreaming(
+    playerX: number,
+    playerZ: number,
+    radiusChunks = 3,
+    camera?: THREE.Camera
+  ): number {
     const { cx: pcx, cz: pcz } = this.getChunkCoords(playerX, playerZ);
     let activeCount = 0;
 
+    if (camera) {
+      camera.updateMatrixWorld();
+      this.projScreenMatrix.multiplyMatrices(
+        camera.projectionMatrix,
+        camera.matrixWorldInverse
+      );
+      this.frustum.setFromProjectionMatrix(this.projScreenMatrix);
+    }
+
     for (const chunk of this.chunks.values()) {
-      const visible =
+      const inRange =
         Math.abs(chunk.cx - pcx) <= radiusChunks &&
         Math.abs(chunk.cz - pcz) <= radiusChunks;
+      let visible = inRange;
+      if (visible && camera) {
+        const box = this.chunkBoxMap.get(chunk.key);
+        if (box && !this.frustum.intersectsBox(box)) {
+          visible = false;
+        }
+      }
       chunk.group.visible = visible;
       if (visible) activeCount++;
+    }
+
+    if (camera) {
+      for (const lod of this.buildingLods) {
+        if (lod.parent?.visible) {
+          lod.update(camera);
+        }
+      }
     }
 
     return activeCount;
@@ -150,18 +194,22 @@ export class MapGenerator {
     markerGroup.position.set(poi.position.x, groundY, poi.position.z);
     markerGroup.rotation.y = poi.rotationY;
 
-    const color = POI_COLORS[poi.type] ?? 0xffffff;
-    const mat = new THREE.MeshStandardMaterial({
-      color,
-      emissive: color,
-      emissiveIntensity: 0.45,
-      roughness: 0.4
-    });
+    let mat = this.poiMatCache.get(poi.type);
+    if (!mat) {
+      const color = POI_COLORS[poi.type] ?? 0xffffff;
+      mat = new THREE.MeshStandardMaterial({
+        color,
+        emissive: color,
+        emissiveIntensity: 0.45,
+        roughness: 0.4
+      });
+      this.poiMatCache.set(poi.type, mat);
+    }
 
-    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.24, 1.4, 8), mat);
+    const post = new THREE.Mesh(this.poiPostGeo, mat);
     post.position.y = 0.7;
 
-    const diamond = new THREE.Mesh(new THREE.OctahedronGeometry(0.42), mat);
+    const diamond = new THREE.Mesh(this.poiDiamondGeo, mat);
     diamond.position.y = 2.0;
 
     markerGroup.add(post, diamond);

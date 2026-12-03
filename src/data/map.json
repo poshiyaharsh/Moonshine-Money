@@ -34,11 +34,11 @@
       "bounds": { "minX": -110, "maxX": 120, "minZ": -100, "maxZ": 118 },
       "style": {
         "groundColor": "#3f3b36",
-        "minFloors": 3,
-        "maxFloors": 6,
-        "roofTypes": ["flat", "art_deco"],
-        "facadeColors": ["#8b4c39", "#78493b", "#6f5d4b", "#8a755f"],
-        "propDensity": 0.85
+        "minFloors": 2,
+        "maxFloors": 7,
+        "roofTypes": ["flat", "art_deco", "gabled"],
+        "facadeColors": ["#8b4c39", "#78493b", "#6f5d4b", "#8a755f", "#9c5941", "#5b463c"],
+        "propDensity": 1.5
       },
       "policePatrol": [
         [
@@ -305,14 +305,24 @@
     }
   ],
   "buildingLots": [
-    { "id": "lot_dt_1", "district": "downtown", "x": -35, "z": -25, "width": 24, "depth": 18, "floors": 4, "roofType": "flat" },
-    { "id": "lot_dt_2", "district": "downtown", "x": 5, "z": -25, "width": 26, "depth": 20, "floors": 5, "roofType": "art_deco" },
-    { "id": "lot_dt_3", "district": "downtown", "x": 42, "z": -25, "width": 20, "depth": 18, "floors": 3, "roofType": "flat" },
-    { "id": "lot_dt_4", "district": "downtown", "x": -35, "z": 45, "width": 22, "depth": 20, "floors": 4, "roofType": "flat" },
-    { "id": "lot_dt_5", "district": "downtown", "x": 10, "z": 45, "width": 28, "depth": 22, "floors": 6, "roofType": "art_deco" },
-    { "id": "lot_dt_6", "district": "downtown", "x": 48, "z": 45, "width": 18, "depth": 18, "floors": 3, "roofType": "flat" },
-    { "id": "lot_dt_7", "district": "downtown", "x": -20, "z": -85, "width": 24, "depth": 16, "floors": 4, "roofType": "flat" },
-    { "id": "lot_dt_8", "district": "downtown", "x": 35, "z": -85, "width": 24, "depth": 16, "floors": 5, "roofType": "art_deco" },
+    { "id": "lot_dt_1", "district": "downtown", "x": -45, "z": -38, "width": 18, "depth": 16, "floors": 4, "roofType": "flat", "doorSide": "south" },
+    { "id": "lot_dt_2", "district": "downtown", "x": -18, "z": -38, "width": 20, "depth": 16, "floors": 6, "roofType": "art_deco", "doorSide": "south" },
+    { "id": "lot_dt_3", "district": "downtown", "x": 12, "z": -38, "width": 18, "depth": 16, "floors": 3, "roofType": "gabled", "doorSide": "east" },
+    { "id": "lot_dt_9", "district": "downtown", "x": 45, "z": -38, "width": 22, "depth": 16, "floors": 5, "roofType": "flat", "doorSide": "south" },
+    { "id": "lot_dt_10", "district": "downtown", "x": -45, "z": -14, "width": 18, "depth": 14, "floors": 3, "roofType": "flat", "doorSide": "east" },
+    { "id": "lot_dt_11", "district": "downtown", "x": -18, "z": -14, "width": 18, "depth": 14, "floors": 4, "roofType": "flat", "doorSide": "west" },
+    { "id": "lot_dt_12", "district": "downtown", "x": 45, "z": -14, "width": 20, "depth": 14, "floors": 5, "roofType": "art_deco", "doorSide": "south" },
+
+    { "id": "lot_dt_4", "district": "downtown", "x": -44, "z": 34, "width": 20, "depth": 16, "floors": 4, "roofType": "flat", "doorSide": "east" },
+    { "id": "lot_dt_5", "district": "downtown", "x": -10, "z": 34, "width": 24, "depth": 18, "floors": 7, "roofType": "art_deco", "doorSide": "west" },
+    { "id": "lot_dt_6", "district": "downtown", "x": 24, "z": 34, "width": 18, "depth": 16, "floors": 3, "roofType": "gabled", "doorSide": "south" },
+    { "id": "lot_dt_13", "district": "downtown", "x": 52, "z": 34, "width": 16, "depth": 16, "floors": 4, "roofType": "flat", "doorSide": "south" },
+    { "id": "lot_dt_14", "district": "downtown", "x": -44, "z": 58, "width": 18, "depth": 14, "floors": 3, "roofType": "flat", "doorSide": "north" },
+    { "id": "lot_dt_15", "district": "downtown", "x": 24, "z": 58, "width": 22, "depth": 14, "floors": 5, "roofType": "art_deco", "doorSide": "north" },
+
+    { "id": "lot_dt_7", "district": "downtown", "x": -24, "z": -84, "width": 24, "depth": 16, "floors": 4, "roofType": "flat" },
+    { "id": "lot_dt_8", "district": "downtown", "x": 32, "z": -84, "width": 26, "depth": 16, "floors": 6, "roofType": "art_deco" },
+    { "id": "lot_dt_16", "district": "downtown", "x": 12, "z": 100, "width": 28, "depth": 14, "floors": 3, "roofType": "flat" },
 
     { "id": "lot_wc_1", "district": "working_class", "x": -155, "z": -25, "width": 18, "depth": 14, "floors": 2, "roofType": "gabled" },
     { "id": "lot_wc_2", "district": "working_class", "x": -155, "z": 45, "width": 18, "depth": 14, "floors": 3, "roofType": "flat" },
@@ -341,8 +351,10 @@
     { "id": "poi_home_cellar", "name": "Millrow Home Cellar", "type": "home_cellar", "position": { "x": -155, "y": 0, "z": 53 }, "rotationY": 0, "district": "working_class", "interactable": true },
     { "id": "poi_farm_still", "name": "Hollow Creek Woods Still", "type": "farm_still", "position": { "x": -255, "y": 0, "z": -238 }, "rotationY": 0, "district": "farmland", "interactable": true },
     { "id": "poi_harbor_warehouse", "name": "Pier 4 Warehouse", "type": "warehouse", "position": { "x": -160, "y": 0, "z": 212 }, "rotationY": 0, "district": "harbor", "interactable": true },
-    { "id": "poi_speakeasy_velvet", "name": "The Velvet Key Speakeasy", "type": "speakeasy", "position": { "x": 10, "y": 0, "z": 32 }, "rotationY": 0, "district": "downtown", "interactable": true },
-    { "id": "poi_front_bakery", "name": "Moretti Bakery (Front)", "type": "front_business", "position": { "x": -35, "y": 0, "z": -14 }, "rotationY": 0, "district": "downtown", "interactable": true },
+    { "id": "poi_speakeasy_velvet", "name": "The Velvet Key Speakeasy (Alley)", "type": "speakeasy", "position": { "x": -22, "y": 0, "z": 34 }, "rotationY": 0, "district": "downtown", "interactable": true },
+    { "id": "poi_speakeasy_alley_2", "name": "Back-Alley Blind Tiger", "type": "speakeasy", "position": { "x": -31, "y": 0, "z": -14 }, "rotationY": 0, "district": "downtown", "interactable": true },
+    { "id": "poi_jazz_club_blue", "name": "Blue Note Jazz Club", "type": "front_business", "position": { "x": 45, "y": 0, "z": -6 }, "rotationY": 0, "district": "downtown", "interactable": true },
+    { "id": "poi_front_bakery", "name": "Moretti Bakery (Front)", "type": "front_business", "position": { "x": -45, "y": 0, "z": -29 }, "rotationY": 0, "district": "downtown", "interactable": true },
     { "id": "poi_police_hq", "name": "Harlow Bay Precinct", "type": "police_station", "position": { "x": 150, "y": 0, "z": -12 }, "rotationY": 0, "district": "police_city_hall", "interactable": true },
     { "id": "poi_dock_supplier", "name": "Sugar & Grain Importer", "type": "supplier", "position": { "x": -20, "y": 0, "z": 212 }, "rotationY": 0, "district": "harbor", "interactable": true },
     { "id": "poi_alley_deaddrop", "name": "Northcrest Garden Dead Drop", "type": "dead_drop", "position": { "x": 115, "y": 0, "z": -150 }, "rotationY": 0, "district": "rich_district", "interactable": true },

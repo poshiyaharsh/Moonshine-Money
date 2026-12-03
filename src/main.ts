@@ -2,8 +2,10 @@ import * as THREE from 'three';
 import mapJson from './data/map.json';
 import { DayNightController } from './world/DayNight';
 import { findDistrictAt } from './world/District';
+import { InteriorManager } from './world/InteriorManager';
 import { MapGenerator } from './world/MapGenerator';
 import { MiniMap } from './world/MiniMap';
+import { PolicePatrolManager } from './world/PolicePatrol';
 import type { MapConfig } from './world/types';
 import './style.css';
 
@@ -13,6 +15,7 @@ const app = document.getElementById('app')!;
 app.innerHTML = `
   <div class="film-overlay"></div>
   <div class="crosshair"></div>
+  <div class="prompt-banner" id="poi-prompt"></div>
   <div id="debug-panel" style="position:fixed;top:14px;left:14px;background:rgba(18,14,10,0.86);border:1px solid #b88b4a;padding:10px 14px;font-size:13px;line-height:1.5;border-radius:4px;z-index:15;">
     <div><strong style="color:#e29b38">${mapConfig.name}</strong> (Harlow Bay Open World)</div>
     <div id="dbg-fps">FPS: --</div>
@@ -20,12 +23,13 @@ app.innerHTML = `
     <div id="dbg-district">District: --</div>
     <div id="dbg-coords">Pos: 0, 0, 0</div>
     <div id="dbg-chunks">Active Chunks: --</div>
-    <div style="color:#bba98b;font-size:11px;margin-top:4px;">WASD Move • Shift Run • [M] Minimap • [T] +2h • [R] Rain • [G] Fog • [F1] Debug</div>
+    <div style="color:#bba98b;font-size:11px;margin-top:4px;">WASD Move • Shift Run • [E] Enter/Exit Door • [M] Minimap • [T] +2h • [R] Rain • [G] Fog • [F1] Debug</div>
   </div>
 `;
 
 const debugPanel = document.getElementById('debug-panel')!;
-debugPanel.firstElementChild!.innerHTML = `<strong style="color:#e29b38">${mapConfig.name}</strong> (Step 5: NavGrid, A* &amp; Colliders)`;
+const poiPromptEl = document.getElementById('poi-prompt')!;
+debugPanel.firstElementChild!.innerHTML = `<strong style="color:#e29b38">${mapConfig.name}</strong> (Harlow Bay + Interiors)`;
 const fpsEl = document.getElementById('dbg-fps')!;
 const timeEl = document.getElementById('dbg-time')!;
 const districtEl = document.getElementById('dbg-district')!;
@@ -48,6 +52,18 @@ const mapGen = new MapGenerator(mapConfig);
 scene.add(mapGen.rootGroup);
 
 const minimap = new MiniMap(app, mapConfig);
+const interiorManager = new InteriorManager();
+
+const policePatrols = new PolicePatrolManager(
+  mapGen.navGrid,
+  ['downtown', 'rich_district'],
+  mapGen.terrain.getHeightAt
+);
+mapGen.rootGroup.add(policePatrols.group);
+
+const patrolDebugOverlay = policePatrols.createDebugOverlay();
+patrolDebugOverlay.visible = false;
+mapGen.rootGroup.add(patrolDebugOverlay);
 
 const colliderWireframes = mapGen.colliders.createDebugWireframes();
 colliderWireframes.visible = false;
@@ -91,7 +107,33 @@ document.addEventListener('keydown', (e) => {
     debugVisible = !debugVisible;
     debugPanel.style.display = debugVisible ? 'block' : 'none';
     colliderWireframes.visible = debugVisible;
+    patrolDebugOverlay.visible = debugVisible;
     if (navDebugPoints) navDebugPoints.visible = debugVisible;
+  } else if (e.code === 'KeyE') {
+    const activeInt = interiorManager.getActiveInterior();
+    if (activeInt) {
+      const distToTrapdoor = Math.hypot(
+        camera.position.x - activeInt.trapdoorPos.x,
+        camera.position.z - activeInt.trapdoorPos.z
+      );
+      if (distToTrapdoor < 3.2) {
+        const restored = interiorManager.exitInterior(mapGen.rootGroup);
+        if (restored) {
+          camera.position.copy(restored.position);
+          yaw = restored.yaw;
+          camera.rotation.y = yaw;
+        }
+      }
+    } else {
+      const nearbyPoi = interiorManager.findNearestPoi(
+        camera.position.x,
+        camera.position.z,
+        mapConfig.pois
+      );
+      if (nearbyPoi) {
+        interiorManager.enterPoi(nearbyPoi, mapGen.rootGroup, camera.position, yaw);
+      }
+    }
   } else if (e.code === 'KeyM') {
     minimap.toggle();
   } else if (e.code === 'KeyT') {
@@ -133,15 +175,23 @@ function animate(now: number): void {
   if (keys.has('KeyD')) move.add(right);
   if (keys.has('KeyA')) move.sub(right);
 
+  const activeInt = interiorManager.getActiveInterior();
+
   if (move.lengthSq() > 0) {
     move.normalize().multiplyScalar(speed * dt);
     const half = mapConfig.size * 0.5 - 4;
     camera.position.x = Math.max(-half, Math.min(half, camera.position.x + move.x));
     camera.position.z = Math.max(-half, Math.min(half, camera.position.z + move.z));
-    mapGen.colliders.resolveCapsule(camera.position, 0.55, 1.8);
+    if (activeInt) {
+      activeInt.colliders.resolveCapsule(camera.position, 0.55, 1.8);
+    } else {
+      mapGen.colliders.resolveCapsule(camera.position, 0.55, 1.8);
+    }
   }
 
-  const groundY = Math.max(0, mapGen.terrain.getHeightAt(camera.position.x, camera.position.z)) + 1.8;
+  const groundY = activeInt
+    ? 1.8
+    : Math.max(0, mapGen.terrain.getHeightAt(camera.position.x, camera.position.z)) + 1.8;
   velocityY -= 22 * dt;
   camera.position.y += velocityY * dt;
   if (camera.position.y <= groundY) {
@@ -149,24 +199,54 @@ function animate(now: number): void {
     velocityY = 0;
   }
 
-  const activeChunks = mapGen.updateStreaming(camera.position.x, camera.position.z, 4);
-  dayNight.update(dt, camera.position.x, camera.position.z);
-  mapGen.terrain.updateWater(now / 1000);
-  mapGen.props.updateTrain(dt);
-  minimap.render(camera.position.x, camera.position.z, yaw);
-  renderer.render(scene, camera);
+  let activeChunks = 0;
+  if (activeInt) {
+    // Exterior world is paused & unloaded while inside an interior
+    const distTrap = Math.hypot(
+      camera.position.x - activeInt.trapdoorPos.x,
+      camera.position.z - activeInt.trapdoorPos.z
+    );
+    if (distTrap < 3.2) {
+      poiPromptEl.textContent = '[E] Climb Trapdoor to Harlow Bay';
+      poiPromptEl.classList.add('visible');
+    } else {
+      poiPromptEl.classList.remove('visible');
+    }
+    renderer.render(activeInt.scene, camera);
+  } else {
+    activeChunks = mapGen.updateStreaming(camera.position.x, camera.position.z, 3, camera);
+    dayNight.update(dt, camera.position.x, camera.position.z);
+    mapGen.terrain.updateWater(now / 1000);
+    mapGen.props.updateTrain(dt);
+    policePatrols.update(dt);
+    minimap.render(camera.position.x, camera.position.z, yaw);
+
+    const nearbyPoi = interiorManager.findNearestPoi(
+      camera.position.x,
+      camera.position.z,
+      mapConfig.pois
+    );
+    if (nearbyPoi) {
+      poiPromptEl.textContent = `[E] Enter ${nearbyPoi.name}`;
+      poiPromptEl.classList.add('visible');
+    } else {
+      poiPromptEl.classList.remove('visible');
+    }
+    renderer.render(scene, camera);
+  }
 
   frames++;
   fpsTimer += dt;
   if (fpsTimer >= 0.4) {
     const fps = Math.round(frames / fpsTimer);
-    fpsEl.textContent = `FPS: ${fps} | Buildings: ${mapGen.buildingColliders.length}`;
+    const { calls, triangles } = renderer.info.render;
+    fpsEl.textContent = `FPS: ${fps} | Calls: ${calls} | Tris: ${triangles} | Bldgs: ${mapGen.buildingColliders.length}`;
     frames = 0;
     fpsTimer = 0;
   }
 
   if (debugVisible) {
-    if (Math.hypot(camera.position.x - navDebugLastX, camera.position.z - navDebugLastZ) > 6) {
+    if (!activeInt && Math.hypot(camera.position.x - navDebugLastX, camera.position.z - navDebugLastZ) > 6) {
       if (navDebugPoints) scene.remove(navDebugPoints);
       navDebugPoints = mapGen.navGrid.buildLocalDebugMesh(camera.position.x, camera.position.z, 18);
       scene.add(navDebugPoints);
@@ -176,7 +256,9 @@ function animate(now: number): void {
     const d = findDistrictAt(mapGen.districts, camera.position.x, camera.position.z);
     const w = dayNight.getWeatherState();
     timeEl.textContent = `Time: ${dayNight.getFormattedTime()} | Rain: ${w.rainEnabled ? 'ON' : 'OFF'}`;
-    districtEl.textContent = `District: ${d?.name ?? 'Open Water / Border'}`;
+    districtEl.textContent = activeInt
+      ? `Interior: ${activeInt.poi.name} (Exterior Paused)`
+      : `District: ${d?.name ?? 'Open Water / Border'}`;
     coordsEl.textContent = `Pos: ${camera.position.x.toFixed(1)}, ${camera.position.y.toFixed(1)}, ${camera.position.z.toFixed(1)}`;
     chunksEl.textContent = `Active Chunks: ${activeChunks} / ${mapGen.chunks.size}`;
   }

@@ -22,6 +22,7 @@ export function buildRoadNetwork(config: MapConfig): RoadBuildResult {
 
   const lampPositions: Vec2[] = [];
   const roadBoxes: RoadBuildResult['roadBoxes'] = [];
+  const crosswalkMatrices: THREE.Matrix4[] = [];
 
   for (const road of config.roads) {
     buildRoadSegment(
@@ -30,10 +31,20 @@ export function buildRoadNetwork(config: MapConfig): RoadBuildResult {
       group,
       road.kind === 'paved' ? pavedMat : dirtMat,
       sidewalkMat,
-      stripeMat,
       lampPositions,
-      roadBoxes
+      roadBoxes,
+      crosswalkMatrices
     );
+  }
+
+  if (crosswalkMatrices.length > 0) {
+    const stripeGeo = new THREE.BoxGeometry(0.7, 0.07, 2.8);
+    const crosswalkInst = new THREE.InstancedMesh(stripeGeo, stripeMat, crosswalkMatrices.length);
+    for (let i = 0; i < crosswalkMatrices.length; i++) {
+      crosswalkInst.setMatrixAt(i, crosswalkMatrices[i]);
+    }
+    crosswalkInst.instanceMatrix.needsUpdate = true;
+    group.add(crosswalkInst);
   }
 
   return { group, lampPositions, roadBoxes };
@@ -45,9 +56,9 @@ function buildRoadSegment(
   parent: THREE.Group,
   roadMat: THREE.Material,
   sidewalkMat: THREE.Material,
-  stripeMat: THREE.Material,
   lampPositions: Vec2[],
-  roadBoxes: RoadBuildResult['roadBoxes']
+  roadBoxes: RoadBuildResult['roadBoxes'],
+  crosswalkMatrices: THREE.Matrix4[]
 ): void {
   for (let i = 0; i < road.points.length - 1; i++) {
     const a = road.points[i];
@@ -109,11 +120,17 @@ function buildRoadSegment(
     }
 
     if (road.hasCrosswalks && len > 24) {
+      const dummy = new THREE.Object3D();
       for (const endOffset of [-len * 0.5 + 6, len * 0.5 - 6]) {
         for (let s = -road.width * 0.35; s <= road.width * 0.35; s += 1.6) {
-          const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.07, 2.8), stripeMat);
-          stripe.position.set(s, 0.01, endOffset);
-          segGroup.add(stripe);
+          dummy.position.set(
+            midX + Math.cos(angle) * s + Math.sin(angle) * endOffset,
+            0.04,
+            midZ - Math.sin(angle) * s + Math.cos(angle) * endOffset
+          );
+          dummy.rotation.set(0, angle, 0);
+          dummy.updateMatrix();
+          crosswalkMatrices.push(dummy.matrix.clone());
         }
       }
     }

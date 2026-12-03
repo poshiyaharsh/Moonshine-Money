@@ -3,6 +3,7 @@ import mapJson from '../src/data/map.json';
 import { SpatialColliderGrid } from '../src/world/Colliders';
 import { District } from '../src/world/District';
 import { NavGrid } from '../src/world/NavGrid';
+import { PolicePatrolManager } from '../src/world/PolicePatrol';
 import type { MapConfig } from '../src/world/types';
 
 describe('Harlow Bay Navigation & Colliders', () => {
@@ -36,5 +37,22 @@ describe('Harlow Bay Navigation & Colliders', () => {
     const hit = grid.resolveCapsule(pos, 0.5, 1.8);
     expect(hit).toBe(true);
     expect(pos.x).toBeLessThanOrEqual(-0.49);
+  });
+
+  it('builds closed NavGrid patrol loops for Downtown and Rich districts', () => {
+    const nav = new NavGrid(config, districts, []);
+    const patrols = new PolicePatrolManager(nav, ['downtown', 'rich_district'], () => 0);
+
+    expect(patrols.agents.length).toBe(2);
+    expect(patrols.agents[0].districtId).toBe('downtown');
+    expect(patrols.agents[1].districtId).toBe('rich_district');
+    expect(patrols.agents[0].loop.length).toBeGreaterThan(10);
+
+    const startX = patrols.agents[0].position.x;
+    const startZ = patrols.agents[0].position.z;
+    patrols.update(1.0);
+    expect(
+      Math.hypot(patrols.agents[0].position.x - startX, patrols.agents[0].position.z - startZ)
+    ).toBeGreaterThan(0.5);
   });
 });
