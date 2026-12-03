@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { District, findDistrictAt } from './District';
+import type { ProceduralTextureSet } from './ProceduralTextures';
 import type { MapConfig } from './types';
 
 export interface TerrainBuildResult {
@@ -42,7 +43,8 @@ export function computeTerrainHeight(
  */
 export function buildTerrain(
   config: MapConfig,
-  districts: readonly District[]
+  districts: readonly District[],
+  textures?: ProceduralTextureSet
 ): TerrainBuildResult {
   const group = new THREE.Group();
   group.name = 'HarlowBayTerrain';
@@ -74,20 +76,53 @@ export function buildTerrain(
 
   const groundMat = new THREE.MeshStandardMaterial({
     vertexColors: true,
-    roughness: 0.95,
+    map: textures?.grass.map ?? null,
+    bumpMap: textures?.grass.bumpMap ?? null,
+    bumpScale: textures ? 0.12 : 0,
+    roughness: 0.94,
     metalness: 0.02
   });
   const groundMesh = new THREE.Mesh(groundGeo, groundMat);
   groundMesh.receiveShadow = true;
   group.add(groundMesh);
 
-  // 2. River water plane + Harbor Bay water plane with gentle wave animation
-  const waterMat = new THREE.MeshStandardMaterial({
-    color: config.river.waterColor,
-    roughness: 0.25,
-    metalness: 0.35,
+  // 2. Custom animated water shader (waves, shoreline foam, Fresnel sky reflection)
+  const waterUniforms = {
+    uTime: { value: 0 },
+    uDeepColor: { value: new THREE.Color(config.river.waterColor) },
+    uSkyColor: { value: new THREE.Color('#8da9c4') }
+  };
+  const waterMat = new THREE.ShaderMaterial({
+    uniforms: waterUniforms,
     transparent: true,
-    opacity: 0.88
+    vertexShader: `
+      uniform float uTime;
+      varying vec2 vUv;
+      varying vec3 vWorldPos;
+      void main() {
+        vUv = uv;
+        vec3 pos = position;
+        pos.y += sin(pos.x * 0.15 + uTime * 1.8) * 0.08 + cos(pos.z * 0.25 + uTime * 1.3) * 0.05;
+        vec4 worldPos = modelMatrix * vec4(pos, 1.0);
+        vWorldPos = worldPos.xyz;
+        gl_Position = projectionMatrix * viewMatrix * worldPos;
+      }
+    `,
+    fragmentShader: `
+      uniform float uTime;
+      uniform vec3 uDeepColor;
+      uniform vec3 uSkyColor;
+      varying vec2 vUv;
+      varying vec3 vWorldPos;
+      void main() {
+        float ripple = sin(vWorldPos.x * 0.4 + uTime * 2.2) * cos(vWorldPos.z * 0.45 - uTime * 1.6);
+        float edgeFoam = smoothstep(0.42, 0.5, abs(vUv.y - 0.5)) * (0.6 + 0.4 * ripple);
+        float fresnel = 0.22 + 0.15 * ripple;
+        vec3 col = mix(uDeepColor, uSkyColor, clamp(fresnel, 0.0, 0.45));
+        col = mix(col, vec3(0.86, 0.9, 0.92), clamp(edgeFoam * 0.55, 0.0, 0.65));
+        gl_FragColor = vec4(col, 0.9);
+      }
+    `
   });
 
   const riverGeo = new THREE.PlaneGeometry(config.size, config.river.width + 6, 48, 4);
@@ -205,15 +240,8 @@ export function buildTerrain(
     group.add(railGroup);
   }
 
-  const riverBaseY = riverGeo.attributes.position as THREE.BufferAttribute;
   const updateWater = (timeSeconds: number) => {
-    for (let i = 0; i < riverBaseY.count; i++) {
-      const rx = riverBaseY.getX(i);
-      const rz = riverBaseY.getZ(i);
-      riverBaseY.setY(i, Math.sin(rx * 0.12 + timeSeconds * 1.6) * 0.08 + Math.cos(rz * 0.3 + timeSeconds) * 0.04);
-    }
-    riverBaseY.needsUpdate = true;
-    bayMesh.position.y = -0.45 + Math.sin(timeSeconds * 1.1) * 0.06;
+    waterUniforms.uTime.value = timeSeconds;
   };
 
   return {

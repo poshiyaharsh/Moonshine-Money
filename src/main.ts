@@ -218,6 +218,7 @@ function animate(now: number): void {
     dayNight.update(dt, camera.position.x, camera.position.z);
     mapGen.terrain.updateWater(now / 1000);
     mapGen.props.updateTrain(dt);
+    mapGen.props.updateLife(dt, now / 1000);
     policePatrols.update(dt);
     minimap.render(camera.position.x, camera.position.z, yaw);
 

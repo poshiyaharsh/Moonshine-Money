@@ -55,7 +55,17 @@ describe('Harlow Bay Performance Profile', () => {
     const streamingMs = performance.now() - t0;
 
     const stats = measureSceneStats(mapGen.rootGroup);
-    console.log('[PROFILE]', { activeChunks, streaming1000FramesMs: Number(streamingMs.toFixed(2)), ...stats });
+    console.log('[PROFILE]', {
+      buildings: mapGen.buildingColliders.length,
+      props: mapGen.props.totalPropCount,
+      lamps: mapGen.props.lampCount,
+      activeChunks,
+      streaming1000FramesMs: Number(streamingMs.toFixed(2)),
+      ...stats
+    });
+    expect(mapGen.buildingColliders.length).toBeGreaterThanOrEqual(250);
+    expect(mapGen.props.totalPropCount).toBeGreaterThanOrEqual(600);
+    expect(mapGen.props.lampCount).toBeGreaterThanOrEqual(150);
     expect(stats.visibleMeshes).toBeGreaterThan(0);
   });
 });

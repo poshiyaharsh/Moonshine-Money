@@ -3,11 +3,12 @@ import { BuildingGenerator } from './Building';
 import { SpatialColliderGrid } from './Colliders';
 import { District, findDistrictAt } from './District';
 import { NavGrid } from './NavGrid';
+import { createProceduralTextures, type ProceduralTextureSet } from './ProceduralTextures';
 import { buildProps, type PropsBuildResult } from './Props';
 import { SeededRandom } from './Random';
 import { buildRoadNetwork, type RoadBuildResult } from './RoadNetwork';
 import { buildTerrain, type TerrainBuildResult } from './Terrain';
-import type { AABB, MapConfig, PoiConfig, PoiType, WorldChunk } from './types';
+import type { AABB, BuildingLotConfig, MapConfig, PoiConfig, PoiType, WorldChunk } from './types';
 
 const POI_COLORS: Record<PoiType, number> = {
   home_cellar: 0x6ea864,
@@ -31,7 +32,8 @@ export class MapGenerator {
   public readonly rootGroup = new THREE.Group();
   public readonly chunks = new Map<string, WorldChunk>();
   public readonly buildingColliders: AABB[] = [];
-  public readonly buildingGenerator = new BuildingGenerator();
+  public readonly textures: ProceduralTextureSet;
+  public readonly buildingGenerator: BuildingGenerator;
   public readonly terrain: TerrainBuildResult;
   public readonly roads: RoadBuildResult;
   public readonly props: PropsBuildResult;
@@ -55,16 +57,21 @@ export class MapGenerator {
     this.rng = new SeededRandom(config.seed);
     this.chunkSize = config.chunkSize;
     this.districts = config.districts.map((d) => new District(d));
+    this.textures = createProceduralTextures();
+    this.buildingGenerator = new BuildingGenerator(this.textures);
 
     // Global terrain & road layers
-    this.terrain = buildTerrain(config, this.districts);
+    this.terrain = buildTerrain(config, this.districts, this.textures);
     this.rootGroup.add(this.terrain.group);
 
-    this.roads = buildRoadNetwork(config);
+    this.roads = buildRoadNetwork(config, this.textures);
     this.rootGroup.add(this.roads.group);
 
+    // Combine hand-authored lots with procedural infill lots to reach 250+ buildings
+    const allLots = this.generateInfillLots(config.buildingLots, 260);
+
     // Generate buildings into 50x50 chunks with LOD
-    for (const lot of config.buildingLots) {
+    for (const lot of allLots) {
       const district = findDistrictAt(this.districts, lot.x, lot.z);
       const groundY = Math.max(0, this.terrain.getHeightAt(lot.x, lot.z));
       const bldg = this.buildingGenerator.generate(lot, district, this.rng, groundY);
@@ -214,5 +221,64 @@ export class MapGenerator {
 
     markerGroup.add(post, diamond);
     return markerGroup;
+  }
+
+  private generateInfillLots(
+    baseLots: readonly BuildingLotConfig[],
+    targetTotal: number
+  ): BuildingLotConfig[] {
+    const lots: BuildingLotConfig[] = [...baseLots];
+    const placed: Array<{ minX: number; maxX: number; minZ: number; maxZ: number }> = baseLots.map((l) => ({
+      minX: l.x - l.width * 0.5 - 2.5,
+      maxX: l.x + l.width * 0.5 + 2.5,
+      minZ: l.z - l.depth * 0.5 - 2.5,
+      maxZ: l.z + l.depth * 0.5 + 2.5
+    }));
+
+    let attempts = 0;
+    let idCounter = 1;
+    while (lots.length < targetTotal && attempts < 10000) {
+      attempts++;
+      const d = this.rng.pick(this.districts);
+      const w = d.id === 'working_class' ? this.rng.int(9, 13) : this.rng.int(10, 18);
+      const depth = d.id === 'working_class' ? this.rng.int(9, 13) : this.rng.int(10, 16);
+      const x = this.rng.range(d.bounds.minX + w, d.bounds.maxX - w);
+      const z = this.rng.range(d.bounds.minZ + depth, d.bounds.maxZ - depth);
+
+      // Avoid river, southern bay, railway
+      if (Math.abs(z - this.config.river.zCenter) < this.config.river.width * 0.75 + depth * 0.5) continue;
+      if (z > 240 - depth * 0.5) continue;
+      if (Math.abs(z - 166) < 8 + depth * 0.5) continue;
+
+      const minX = x - w * 0.5;
+      const maxX = x + w * 0.5;
+      const minZ = z - depth * 0.5;
+      const maxZ = z + depth * 0.5;
+
+      // Avoid roads
+      const hitsRoad = this.roads.roadBoxes.some(
+        (r) => maxX >= r.minX - 1.0 && minX <= r.maxX + 1.0 && maxZ >= r.minZ - 1.0 && minZ <= r.maxZ + 1.0
+      );
+      if (hitsRoad) continue;
+
+      // Avoid existing buildings
+      const hitsBuilding = placed.some(
+        (b) => maxX >= b.minX && minX <= b.maxX && maxZ >= b.minZ && minZ <= b.maxZ
+      );
+      if (hitsBuilding) continue;
+
+      placed.push({ minX: minX - 1.4, maxX: maxX + 1.4, minZ: minZ - 1.4, maxZ: maxZ + 1.4 });
+      lots.push({
+        id: `infill_${d.id}_${idCounter++}`,
+        district: d.id,
+        x: Math.round(x),
+        z: Math.round(z),
+        width: w,
+        depth,
+        doorSide: this.rng.pick(['south', 'north', 'east', 'west'])
+      });
+    }
+
+    return lots;
   }
 }
