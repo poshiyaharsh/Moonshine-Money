@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "items": [
+    { "id": "corn_grain", "name": "Corn Grain", "category": "ingredient", "stackSize": 20, "baseValue": 4 },
+    { "id": "cane_sugar", "name": "Cane Sugar", "category": "ingredient", "stackSize": 20, "baseValue": 3 },
+    { "id": "honey", "name": "Wildflower Honey", "category": "flavoring", "stackSize": 10, "baseValue": 12 },
+    { "id": "sour_cherry", "name": "Sour Cherries", "category": "flavoring", "stackSize": 10, "baseValue": 10 },
+    { "id": "juniper_spice", "name": "Juniper & Spices", "category": "flavoring", "stackSize": 10, "baseValue": 11 },
+    { "id": "glass_bottle", "name": "Glass Bottle", "category": "packaging", "stackSize": 24, "baseValue": 2 },
+    { "id": "corn_mash", "name": "Corn Mash", "category": "intermediate", "stackSize": 10, "baseValue": 10 },
+    { "id": "fermented_wash", "name": "Fermented Wash", "category": "intermediate", "stackSize": 10, "baseValue": 18 },
+    { "id": "raw_moonshine", "name": "Raw Moonshine", "category": "spirit", "stackSize": 12, "baseValue": 35 },
+    { "id": "honey_shine", "name": "Honey Shine", "category": "spirit", "stackSize": 12, "baseValue": 55 },
+    { "id": "cherry_whiskey", "name": "Cherry Whiskey", "category": "spirit", "stackSize": 12, "baseValue": 75 },
+    { "id": "spiced_gin", "name": "Spiced Gin", "category": "spirit", "stackSize": 12, "baseValue": 68 },
+    { "id": "bottled_moonshine", "name": "Bottled Moonshine", "category": "spirit", "stackSize": 12, "baseValue": 48 },
+    { "id": "bottled_honey_shine", "name": "Bottled Honey Shine", "category": "spirit", "stackSize": 12, "baseValue": 78 }
+  ]
+}

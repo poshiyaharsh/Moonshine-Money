@@ -1,0 +1,94 @@
+{
+  "version": 1,
+  "recipes": [
+    {
+      "id": "mash_corn",
+      "station": "mash_tub",
+      "inputs": [
+        { "itemId": "corn_grain", "qty": 2 },
+        { "itemId": "cane_sugar", "qty": 1 }
+      ],
+      "output": { "itemId": "corn_mash", "qty": 1 },
+      "durationSeconds": 6,
+      "qualityBonus": 5,
+      "purityBonus": 2,
+      "strengthBonus": 0
+    },
+    {
+      "id": "ferment_wash",
+      "station": "fermenter",
+      "inputs": [
+        { "itemId": "corn_mash", "qty": 1 }
+      ],
+      "output": { "itemId": "fermented_wash", "qty": 1 },
+      "durationSeconds": 8,
+      "qualityBonus": 5,
+      "purityBonus": 5,
+      "strengthBonus": 10
+    },
+    {
+      "id": "distill_moonshine",
+      "station": "still",
+      "inputs": [
+        { "itemId": "fermented_wash", "qty": 1 }
+      ],
+      "output": { "itemId": "raw_moonshine", "qty": 1 },
+      "durationSeconds": 8,
+      "qualityBonus": 8,
+      "purityBonus": 15,
+      "strengthBonus": 25
+    },
+    {
+      "id": "infuse_honey_shine",
+      "station": "barrel_rack",
+      "inputs": [
+        { "itemId": "raw_moonshine", "qty": 1 },
+        { "itemId": "honey", "qty": 1 }
+      ],
+      "output": { "itemId": "honey_shine", "qty": 1 },
+      "durationSeconds": 10,
+      "qualityBonus": 12,
+      "purityBonus": 5,
+      "strengthBonus": -2
+    },
+    {
+      "id": "infuse_cherry_whiskey",
+      "station": "barrel_rack",
+      "inputs": [
+        { "itemId": "raw_moonshine", "qty": 1 },
+        { "itemId": "sour_cherry", "qty": 1 }
+      ],
+      "output": { "itemId": "cherry_whiskey", "qty": 1 },
+      "durationSeconds": 10,
+      "qualityBonus": 15,
+      "purityBonus": 6,
+      "strengthBonus": 0
+    },
+    {
+      "id": "bottle_moonshine",
+      "station": "bottling_table",
+      "inputs": [
+        { "itemId": "raw_moonshine", "qty": 1 },
+        { "itemId": "glass_bottle", "qty": 1 }
+      ],
+      "output": { "itemId": "bottled_moonshine", "qty": 1 },
+      "durationSeconds": 4,
+      "qualityBonus": 4,
+      "purityBonus": 2,
+      "strengthBonus": 0
+    },
+    {
+      "id": "bottle_honey_shine",
+      "station": "bottling_table",
+      "inputs": [
+        { "itemId": "honey_shine", "qty": 1 },
+        { "itemId": "glass_bottle", "qty": 1 }
+      ],
+      "output": { "itemId": "bottled_honey_shine", "qty": 1 },
+      "durationSeconds": 4,
+      "qualityBonus": 5,
+      "purityBonus": 2,
+      "strengthBonus": 0
+    }
+  ]
+}

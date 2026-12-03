@@ -1,0 +1,28 @@
+# Dependencies & Build Output
+node_modules/
+dist/
+.vite/
+
+# Sensitive & Environment Files
+.env
+.env.*
+!.env.example
+*.local
+*.key
+*.pem
+*.crt
+*.p12
+secrets.*
+credentials.*
+
+# Logs & Cache
+*.log
+npm-debug.log*
+coverage/
+
+# OS & Editor Files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp

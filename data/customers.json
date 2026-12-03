@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "customers": [
+    {
+      "id": "dockhand_sal",
+      "name": "Sal \"Anchor\" Moretti",
+      "district": "docks",
+      "preferredSpirits": ["raw_moonshine", "honey_shine"],
+      "budgetRange": [30, 65],
+      "baseLoyalty": 0.2,
+      "schedule": { "08:00": "docks_pier", "18:00": "docks_tavern", "23:00": "home" }
+    },
+    {
+      "id": "flapper_claire",
+      "name": "Claire Vance",
+      "district": "downtown",
+      "preferredSpirits": ["spiced_gin", "cherry_whiskey"],
+      "budgetRange": [60, 120],
+      "baseLoyalty": 0.1,
+      "schedule": { "10:00": "downtown_shops", "20:00": "speakeasy_velvet", "02:00": "home" }
+    },
+    {
+      "id": "alderman_whitaker",
+      "name": "Alderman Whitaker",
+      "district": "rich_quarter",
+      "preferredSpirits": ["cherry_whiskey"],
+      "budgetRange": [100, 220],
+      "baseLoyalty": 0.05,
+      "schedule": { "09:00": "city_hall", "19:00": "rich_quarter_club", "23:30": "home" }
+    }
+  ]
+}

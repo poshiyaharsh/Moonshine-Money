@@ -1,0 +1,363 @@
+{
+  "name": "Harlow Bay",
+  "seed": 1924,
+  "size": 600,
+  "chunkSize": 50,
+  "lampSpacing": 20,
+  "districts": [
+    {
+      "id": "harbor",
+      "name": "Harbor & Docks",
+      "minimapColor": "#3e627a",
+      "bounds": { "minX": -300, "maxX": 300, "minZ": 142, "maxZ": 300 },
+      "style": {
+        "groundColor": "#4c4a43",
+        "minFloors": 1,
+        "maxFloors": 3,
+        "roofTypes": ["flat", "gabled"],
+        "facadeColors": ["#5c5852", "#6e5c4b", "#4c5459"],
+        "propDensity": 0.9
+      },
+      "policePatrol": [
+        [
+          { "x": -180, "z": 182 },
+          { "x": 180, "z": 182 },
+          { "x": 180, "z": 225 },
+          { "x": -180, "z": 225 }
+        ]
+      ]
+    },
+    {
+      "id": "downtown",
+      "name": "Downtown",
+      "minimapColor": "#9b6b43",
+      "bounds": { "minX": -110, "maxX": 120, "minZ": -100, "maxZ": 118 },
+      "style": {
+        "groundColor": "#3f3b36",
+        "minFloors": 3,
+        "maxFloors": 6,
+        "roofTypes": ["flat", "art_deco"],
+        "facadeColors": ["#8b4c39", "#78493b", "#6f5d4b", "#8a755f"],
+        "propDensity": 0.85
+      },
+      "policePatrol": [
+        [
+          { "x": -70, "z": -60 },
+          { "x": 80, "z": -60 },
+          { "x": 80, "z": 60 },
+          { "x": -70, "z": 60 }
+        ]
+      ]
+    },
+    {
+      "id": "rich_district",
+      "name": "Northcrest (Rich District)",
+      "minimapColor": "#b8964e",
+      "bounds": { "minX": 60, "maxX": 300, "minZ": -300, "maxZ": -100 },
+      "style": {
+        "groundColor": "#45633a",
+        "minFloors": 2,
+        "maxFloors": 4,
+        "roofTypes": ["art_deco", "gabled"],
+        "facadeColors": ["#d7cbb5", "#c8bea8", "#b9ad95", "#dfd6c5"],
+        "propDensity": 0.65
+      },
+      "policePatrol": [
+        [
+          { "x": 100, "z": -240 },
+          { "x": 240, "z": -240 },
+          { "x": 240, "z": -140 },
+          { "x": 100, "z": -140 }
+        ]
+      ]
+    },
+    {
+      "id": "working_class",
+      "name": "Millrow (Working-Class)",
+      "minimapColor": "#7c5a47",
+      "bounds": { "minX": -300, "maxX": -110, "minZ": -100, "maxZ": 118 },
+      "style": {
+        "groundColor": "#49433b",
+        "minFloors": 2,
+        "maxFloors": 3,
+        "roofTypes": ["gabled", "flat"],
+        "facadeColors": ["#7b5142", "#6b5a4e", "#5b514a", "#836552"],
+        "propDensity": 0.75
+      },
+      "policePatrol": [
+        [
+          { "x": -250, "z": -60 },
+          { "x": -140, "z": -60 },
+          { "x": -140, "z": 60 },
+          { "x": -250, "z": 60 }
+        ]
+      ]
+    },
+    {
+      "id": "farmland",
+      "name": "Hollow Creek (Farmland)",
+      "minimapColor": "#5c7d42",
+      "bounds": { "minX": -300, "maxX": 60, "minZ": -300, "maxZ": -100 },
+      "style": {
+        "groundColor": "#4d6634",
+        "minFloors": 1,
+        "maxFloors": 2,
+        "roofTypes": ["gabled"],
+        "facadeColors": ["#8d3c2e", "#70533c", "#9c8568"],
+        "propDensity": 0.55
+      },
+      "policePatrol": [
+        [
+          { "x": -240, "z": -140 },
+          { "x": -60, "z": -140 },
+          { "x": -60, "z": -230 }
+        ]
+      ]
+    },
+    {
+      "id": "police_city_hall",
+      "name": "Civic & Police Precinct",
+      "minimapColor": "#4f628e",
+      "bounds": { "minX": 120, "maxX": 300, "minZ": -100, "maxZ": 118 },
+      "style": {
+        "groundColor": "#45464a",
+        "minFloors": 2,
+        "maxFloors": 4,
+        "roofTypes": ["art_deco", "flat"],
+        "facadeColors": ["#9fa2a6", "#878b91", "#b5b1a8"],
+        "propDensity": 0.6
+      },
+      "policePatrol": [
+        [
+          { "x": 150, "z": -60 },
+          { "x": 260, "z": -60 },
+          { "x": 260, "z": 60 },
+          { "x": 150, "z": 60 }
+        ]
+      ]
+    }
+  ],
+  "river": {
+    "zCenter": 130,
+    "width": 24,
+    "waterColor": "#234357",
+    "creek": {
+      "width": 8,
+      "points": [
+        { "x": -270, "z": -280 },
+        { "x": -210, "z": -235 },
+        { "x": -150, "z": -200 },
+        { "x": -95, "z": -155 },
+        { "x": -50, "z": -110 }
+      ]
+    },
+    "bridges": [
+      {
+        "id": "west_river_bridge",
+        "x": -70,
+        "z": 130,
+        "width": 14,
+        "length": 28,
+        "rotationY": 0,
+        "material": "steel"
+      },
+      {
+        "id": "east_river_bridge",
+        "x": 80,
+        "z": 130,
+        "width": 14,
+        "length": 28,
+        "rotationY": 0,
+        "material": "steel"
+      },
+      {
+        "id": "farmland_creek_bridge",
+        "x": -150,
+        "z": -200,
+        "width": 8,
+        "length": 14,
+        "rotationY": 0.65,
+        "material": "wood"
+      }
+    ]
+  },
+  "railway": {
+    "trainSpeed": 14,
+    "points": [
+      { "x": -295, "z": 166 },
+      { "x": 295, "z": 166 }
+    ]
+  },
+  "roads": [
+    {
+      "id": "avenue_west_ns",
+      "kind": "paved",
+      "width": 12,
+      "hasSidewalks": true,
+      "hasCrosswalks": true,
+      "points": [
+        { "x": -70, "z": -100 },
+        { "x": -70, "z": 240 }
+      ]
+    },
+    {
+      "id": "avenue_east_ns",
+      "kind": "paved",
+      "width": 12,
+      "hasSidewalks": true,
+      "hasCrosswalks": true,
+      "points": [
+        { "x": 80, "z": -260 },
+        { "x": 80, "z": 240 }
+      ]
+    },
+    {
+      "id": "avenue_millrow_ns",
+      "kind": "paved",
+      "width": 10,
+      "hasSidewalks": true,
+      "hasCrosswalks": true,
+      "points": [
+        { "x": -200, "z": -95 },
+        { "x": -200, "z": 105 }
+      ]
+    },
+    {
+      "id": "avenue_civic_ns",
+      "kind": "paved",
+      "width": 12,
+      "hasSidewalks": true,
+      "hasCrosswalks": true,
+      "points": [
+        { "x": 200, "z": -260 },
+        { "x": 200, "z": 105 }
+      ]
+    },
+    {
+      "id": "street_north_ew",
+      "kind": "paved",
+      "width": 12,
+      "hasSidewalks": true,
+      "hasCrosswalks": true,
+      "points": [
+        { "x": -270, "z": -60 },
+        { "x": 270, "z": -60 }
+      ]
+    },
+    {
+      "id": "street_central_ew",
+      "kind": "paved",
+      "width": 12,
+      "hasSidewalks": true,
+      "hasCrosswalks": true,
+      "points": [
+        { "x": -270, "z": 10 },
+        { "x": 270, "z": 10 }
+      ]
+    },
+    {
+      "id": "street_south_ew",
+      "kind": "paved",
+      "width": 12,
+      "hasSidewalks": true,
+      "hasCrosswalks": true,
+      "points": [
+        { "x": -270, "z": 80 },
+        { "x": 270, "z": 80 }
+      ]
+    },
+    {
+      "id": "street_harbor_ew",
+      "kind": "paved",
+      "width": 14,
+      "hasSidewalks": true,
+      "hasCrosswalks": true,
+      "points": [
+        { "x": -270, "z": 195 },
+        { "x": 270, "z": 195 }
+      ]
+    },
+    {
+      "id": "street_rich_ew",
+      "kind": "paved",
+      "width": 14,
+      "hasSidewalks": true,
+      "hasCrosswalks": true,
+      "points": [
+        { "x": 70, "z": -180 },
+        { "x": 270, "z": -180 }
+      ]
+    },
+    {
+      "id": "dirt_farm_loop",
+      "kind": "dirt",
+      "width": 7,
+      "hasSidewalks": false,
+      "hasCrosswalks": false,
+      "points": [
+        { "x": -70, "z": -100 },
+        { "x": -95, "z": -155 },
+        { "x": -150, "z": -200 },
+        { "x": -220, "z": -215 },
+        { "x": -250, "z": -150 },
+        { "x": -190, "z": -115 }
+      ]
+    }
+  ],
+  "buildingLots": [
+    { "id": "lot_dt_1", "district": "downtown", "x": -35, "z": -25, "width": 24, "depth": 18, "floors": 4, "roofType": "flat" },
+    { "id": "lot_dt_2", "district": "downtown", "x": 5, "z": -25, "width": 26, "depth": 20, "floors": 5, "roofType": "art_deco" },
+    { "id": "lot_dt_3", "district": "downtown", "x": 42, "z": -25, "width": 20, "depth": 18, "floors": 3, "roofType": "flat" },
+    { "id": "lot_dt_4", "district": "downtown", "x": -35, "z": 45, "width": 22, "depth": 20, "floors": 4, "roofType": "flat" },
+    { "id": "lot_dt_5", "district": "downtown", "x": 10, "z": 45, "width": 28, "depth": 22, "floors": 6, "roofType": "art_deco" },
+    { "id": "lot_dt_6", "district": "downtown", "x": 48, "z": 45, "width": 18, "depth": 18, "floors": 3, "roofType": "flat" },
+    { "id": "lot_dt_7", "district": "downtown", "x": -20, "z": -85, "width": 24, "depth": 16, "floors": 4, "roofType": "flat" },
+    { "id": "lot_dt_8", "district": "downtown", "x": 35, "z": -85, "width": 24, "depth": 16, "floors": 5, "roofType": "art_deco" },
+
+    { "id": "lot_wc_1", "district": "working_class", "x": -155, "z": -25, "width": 18, "depth": 14, "floors": 2, "roofType": "gabled" },
+    { "id": "lot_wc_2", "district": "working_class", "x": -155, "z": 45, "width": 18, "depth": 14, "floors": 3, "roofType": "flat" },
+    { "id": "lot_wc_3", "district": "working_class", "x": -240, "z": -25, "width": 20, "depth": 14, "floors": 2, "roofType": "gabled" },
+    { "id": "lot_wc_4", "district": "working_class", "x": -240, "z": 45, "width": 20, "depth": 14, "floors": 2, "roofType": "gabled" },
+    { "id": "lot_wc_5", "district": "working_class", "x": -155, "z": -85, "width": 16, "depth": 14, "floors": 2, "roofType": "flat" },
+
+    { "id": "lot_rich_1", "district": "rich_district", "x": 135, "z": -135, "width": 28, "depth": 22, "floors": 3, "roofType": "art_deco" },
+    { "id": "lot_rich_2", "district": "rich_district", "x": 135, "z": -230, "width": 32, "depth": 24, "floors": 4, "roofType": "art_deco" },
+    { "id": "lot_rich_3", "district": "rich_district", "x": 245, "z": -135, "width": 26, "depth": 22, "floors": 3, "roofType": "gabled" },
+    { "id": "lot_rich_4", "district": "rich_district", "x": 245, "z": -230, "width": 30, "depth": 24, "floors": 4, "roofType": "art_deco" },
+
+    { "id": "lot_farm_barn", "district": "farmland", "x": -205, "z": -165, "width": 18, "depth": 14, "floors": 2, "roofType": "gabled", "facadeColor": "#8d3c2e" },
+    { "id": "lot_farm_cabin", "district": "farmland", "x": -255, "z": -245, "width": 12, "depth": 10, "floors": 1, "roofType": "gabled", "facadeColor": "#6f4e37" },
+    { "id": "lot_farm_silo_shed", "district": "farmland", "x": -120, "z": -245, "width": 14, "depth": 12, "floors": 1, "roofType": "gabled" },
+
+    { "id": "lot_police_hq", "district": "police_city_hall", "x": 150, "z": -25, "width": 30, "depth": 22, "floors": 3, "roofType": "art_deco", "facadeColor": "#9fa2a6" },
+    { "id": "lot_courthouse", "district": "police_city_hall", "x": 245, "z": -25, "width": 32, "depth": 24, "floors": 4, "roofType": "art_deco", "facadeColor": "#b8b4aa" },
+    { "id": "lot_jail", "district": "police_city_hall", "x": 150, "z": 45, "width": 24, "depth": 18, "floors": 2, "roofType": "flat", "facadeColor": "#7f8287" },
+
+    { "id": "lot_harbor_wh1", "district": "harbor", "x": -160, "z": 225, "width": 34, "depth": 20, "floors": 2, "roofType": "gabled" },
+    { "id": "lot_harbor_wh2", "district": "harbor", "x": -20, "z": 225, "width": 30, "depth": 20, "floors": 2, "roofType": "flat" },
+    { "id": "lot_harbor_wh3", "district": "harbor", "x": 145, "z": 225, "width": 34, "depth": 20, "floors": 2, "roofType": "gabled" }
+  ],
+  "pois": [
+    { "id": "poi_home_cellar", "name": "Millrow Home Cellar", "type": "home_cellar", "position": { "x": -155, "y": 0, "z": 53 }, "rotationY": 0, "district": "working_class", "interactable": true },
+    { "id": "poi_farm_still", "name": "Hollow Creek Woods Still", "type": "farm_still", "position": { "x": -255, "y": 0, "z": -238 }, "rotationY": 0, "district": "farmland", "interactable": true },
+    { "id": "poi_harbor_warehouse", "name": "Pier 4 Warehouse", "type": "warehouse", "position": { "x": -160, "y": 0, "z": 212 }, "rotationY": 0, "district": "harbor", "interactable": true },
+    { "id": "poi_speakeasy_velvet", "name": "The Velvet Key Speakeasy", "type": "speakeasy", "position": { "x": 10, "y": 0, "z": 32 }, "rotationY": 0, "district": "downtown", "interactable": true },
+    { "id": "poi_front_bakery", "name": "Moretti Bakery (Front)", "type": "front_business", "position": { "x": -35, "y": 0, "z": -14 }, "rotationY": 0, "district": "downtown", "interactable": true },
+    { "id": "poi_police_hq", "name": "Harlow Bay Precinct", "type": "police_station", "position": { "x": 150, "y": 0, "z": -12 }, "rotationY": 0, "district": "police_city_hall", "interactable": true },
+    { "id": "poi_dock_supplier", "name": "Sugar & Grain Importer", "type": "supplier", "position": { "x": -20, "y": 0, "z": 212 }, "rotationY": 0, "district": "harbor", "interactable": true },
+    { "id": "poi_alley_deaddrop", "name": "Northcrest Garden Dead Drop", "type": "dead_drop", "position": { "x": 115, "y": 0, "z": -150 }, "rotationY": 0, "district": "rich_district", "interactable": true },
+    { "id": "poi_rival_hideout", "name": "O'Malley Gang Garage", "type": "rival_hideout", "position": { "x": -240, "y": 0, "z": -16 }, "rotationY": 0, "district": "working_class", "interactable": true },
+    { "id": "poi_main_checkpoint", "name": "Civic Bridge Checkpoint", "type": "checkpoint", "position": { "x": 80, "y": 0, "z": 95 }, "rotationY": 0, "district": "police_city_hall", "interactable": true }
+  ],
+  "dayNight": {
+    "realSecondsPerGameHour": 60,
+    "startHour": 17.5,
+    "daySunColor": "#ffe6b8",
+    "goldenHourColor": "#ff9e4a",
+    "nightAmbientColor": "#1d2d4a",
+    "dayAmbientColor": "#7d7466",
+    "lampWarmColor": "#ffb84d",
+    "fogColorDay": "#b7a68e",
+    "fogColorNight": "#0e1524"
+  }
+}
