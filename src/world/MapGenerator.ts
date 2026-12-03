@@ -86,6 +86,9 @@ export class MapGenerator {
       this.addToChunk(poi.position.x, poi.position.z, marker);
     }
 
+    // Add iconic skyline landmarks & central square monument (and register their colliders before NavGrid)
+    this.addLandmarks();
+
     // Generate instanced props & moving train
     this.props = buildProps(
       config,
@@ -288,5 +291,82 @@ export class MapGenerator {
     }
 
     return lots;
+  }
+
+  private addLandmarks(): void {
+    const stoneMat = new THREE.MeshStandardMaterial({
+      color: 0xb5aa99,
+      map: this.textures.stone.map,
+      roughness: 0.85
+    });
+    const spireMat = new THREE.MeshStandardMaterial({ color: 0x3f4f4a, roughness: 0.6, metalness: 0.3 });
+    const clockFaceMat = new THREE.MeshBasicMaterial({ color: 0xffe4a3 });
+    const siloMat = new THREE.MeshStandardMaterial({ color: 0x9aa0a6, metalness: 0.6, roughness: 0.4 });
+
+    // 1. Downtown Central Square Monument (x=5, z=-4)
+    const plaza = new THREE.Group();
+    plaza.position.set(5, 0, -4);
+    const baseStep = new THREE.Mesh(new THREE.BoxGeometry(8, 0.5, 8), stoneMat);
+    baseStep.position.y = 0.25;
+    const obelisk = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 1.3, 8.5, 4), stoneMat);
+    obelisk.rotation.y = Math.PI / 4;
+    obelisk.position.y = 4.75;
+    plaza.add(baseStep, obelisk);
+    this.rootGroup.add(plaza);
+    this.buildingColliders.push({ id: 'lm_monument', minX: 1, maxX: 9, minY: 0, maxY: 10, minZ: -8, maxZ: 0 });
+
+    // 2. Downtown Clock Tower (x=28, z=-12, height 36)
+    const clockTower = new THREE.Group();
+    clockTower.position.set(28, 0, -12);
+    const shaft = new THREE.Mesh(new THREE.BoxGeometry(6.5, 30, 6.5), stoneMat);
+    shaft.position.y = 15;
+    shaft.castShadow = true;
+    const cap = new THREE.Mesh(new THREE.ConeGeometry(4.8, 7, 4), spireMat);
+    cap.rotation.y = Math.PI / 4;
+    cap.position.y = 33.5;
+    const face = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 1.6, 6.8, 12), clockFaceMat);
+    face.rotation.x = Math.PI / 2;
+    face.position.y = 26;
+    clockTower.add(shaft, cap, face);
+    this.rootGroup.add(clockTower);
+    this.buildingColliders.push({ id: 'lm_clock_tower', minX: 24.5, maxX: 31.5, minY: 0, maxY: 36, minZ: -15.5, maxZ: -8.5 });
+
+    // 3. Farmland Twin Grain Silos (x=-120, z=-232)
+    for (const offset of [-3.2, 3.2]) {
+      const silo = new THREE.Group();
+      const sx = -120 + offset;
+      const sz = -232;
+      const gy = Math.max(0, this.terrain.getHeightAt(sx, sz));
+      silo.position.set(sx, gy, sz);
+      const cyl = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.6, 18, 14), siloMat);
+      cyl.position.y = 9;
+      cyl.castShadow = true;
+      const dome = new THREE.Mesh(new THREE.SphereGeometry(2.6, 14, 8, 0, Math.PI * 2, 0, Math.PI * 0.5), siloMat);
+      dome.position.y = 18;
+      silo.add(cyl, dome);
+      this.rootGroup.add(silo);
+      this.buildingColliders.push({ id: `lm_silo_${offset}`, minX: sx - 2.8, maxX: sx + 2.8, minY: gy, maxY: gy + 21, minZ: sz - 2.8, maxZ: sz + 2.8 });
+    }
+
+    // 4. Church Spire on Working-Class / Downtown border (x=-118, z=-30)
+    const church = new THREE.Group();
+    church.position.set(-118, 0, -30);
+    const nave = new THREE.Mesh(new THREE.BoxGeometry(10, 9, 16), stoneMat);
+    nave.position.y = 4.5;
+    nave.castShadow = true;
+    const steeple = new THREE.Mesh(new THREE.BoxGeometry(4, 12, 4), stoneMat);
+    steeple.position.set(0, 15, 5);
+    const spire = new THREE.Mesh(new THREE.ConeGeometry(2.6, 12, 4), spireMat);
+    spire.rotation.y = Math.PI / 4;
+    spire.position.set(0, 27, 5);
+    church.add(nave, steeple, spire);
+    this.rootGroup.add(church);
+    this.buildingColliders.push({ id: 'lm_church', minX: -123, maxX: -113, minY: 0, maxY: 33, minZ: -38, maxZ: -22 });
+
+    // 5. Police Precinct Watchtower (x=150, z=-25)
+    const policeTower = new THREE.Mesh(new THREE.BoxGeometry(5.5, 24, 5.5), stoneMat);
+    policeTower.position.set(150, 12, -25);
+    policeTower.castShadow = true;
+    this.rootGroup.add(policeTower);
   }
 }
