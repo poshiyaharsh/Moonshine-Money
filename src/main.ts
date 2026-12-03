@@ -1,12 +1,15 @@
 import * as THREE from 'three';
+import { EventBus } from './core/EventBus';
 import mapJson from './data/map.json';
 import { DayNightController } from './world/DayNight';
 import { findDistrictAt } from './world/District';
+import { InteractionRaycaster } from './world/InteractionRaycaster';
 import { InteriorManager } from './world/InteriorManager';
 import { MapGenerator } from './world/MapGenerator';
 import { MiniMap } from './world/MiniMap';
 import { PolicePatrolManager } from './world/PolicePatrol';
-import type { MapConfig } from './world/types';
+import { WorldMapScreen } from './world/WorldMapScreen';
+import type { MapConfig, Vec2 } from './world/types';
 import './style.css';
 
 const mapConfig = mapJson as MapConfig;
@@ -16,25 +19,35 @@ app.innerHTML = `
   <div class="film-overlay"></div>
   <div class="crosshair"></div>
   <div class="prompt-banner" id="poi-prompt"></div>
+  <div id="hover-tooltip" style="position:fixed;top:53%;left:50%;transform:translateX(-50%);background:rgba(18,14,10,0.88);border:1px solid #b88b4a;padding:4px 10px;font-size:12px;border-radius:3px;pointer-events:none;display:none;z-index:16;"></div>
+  <div id="waypoint-hud" style="position:fixed;top:254px;right:14px;background:rgba(18,14,10,0.86);border:1px solid #b88b4a;padding:6px 10px;font-size:12px;border-radius:4px;display:none;z-index:16;"></div>
+  <div class="modal-backdrop" id="building-modal-backdrop">
+    <div class="station-modal" id="building-modal"></div>
+  </div>
   <div id="debug-panel" style="position:fixed;top:14px;left:14px;background:rgba(18,14,10,0.86);border:1px solid #b88b4a;padding:10px 14px;font-size:13px;line-height:1.5;border-radius:4px;z-index:15;">
-    <div><strong style="color:#e29b38">${mapConfig.name}</strong> (Harlow Bay Open World)</div>
+    <div><strong style="color:#e29b38">${mapConfig.name}</strong> (Harlow Bay Interactive)</div>
     <div id="dbg-fps">FPS: --</div>
     <div id="dbg-time">Time: --</div>
     <div id="dbg-district">District: --</div>
     <div id="dbg-coords">Pos: 0, 0, 0</div>
     <div id="dbg-chunks">Active Chunks: --</div>
-    <div style="color:#bba98b;font-size:11px;margin-top:4px;">WASD Move • Shift Run • [E] Enter/Exit Door • [M] Minimap • [T] +2h • [R] Rain • [G] Fog • [F1] Debug</div>
+    <div id="dbg-ray">Raycast: None</div>
+    <div style="color:#bba98b;font-size:11px;margin-top:4px;">WASD Move • Click/E Interact • [M] Full Map • [T] +2h • [R] Rain • [G] Fog • [F1] Debug</div>
   </div>
 `;
 
 const debugPanel = document.getElementById('debug-panel')!;
 const poiPromptEl = document.getElementById('poi-prompt')!;
-debugPanel.firstElementChild!.innerHTML = `<strong style="color:#e29b38">${mapConfig.name}</strong> (Harlow Bay + Interiors)`;
+const hoverTooltipEl = document.getElementById('hover-tooltip')!;
+const waypointHudEl = document.getElementById('waypoint-hud')!;
+const bldgBackdropEl = document.getElementById('building-modal-backdrop')!;
+const bldgModalEl = document.getElementById('building-modal')!;
 const fpsEl = document.getElementById('dbg-fps')!;
 const timeEl = document.getElementById('dbg-time')!;
 const districtEl = document.getElementById('dbg-district')!;
 const coordsEl = document.getElementById('dbg-coords')!;
 const chunksEl = document.getElementById('dbg-chunks')!;
+const rayEl = document.getElementById('dbg-ray')!;
 
 const scene = new THREE.Scene();
 
@@ -48,11 +61,63 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 app.appendChild(renderer.domElement);
 
+const eventBus = new EventBus();
 const mapGen = new MapGenerator(mapConfig);
 scene.add(mapGen.rootGroup);
 
-const minimap = new MiniMap(app, mapConfig);
+// 3D Waypoint Light Pillar + 3D A* Route Line
+const waypointBeacon = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.45, 0.45, 42, 12, 1, true),
+  new THREE.MeshBasicMaterial({ color: 0xffd166, transparent: true, opacity: 0.42, side: THREE.DoubleSide })
+);
+waypointBeacon.visible = false;
+mapGen.rootGroup.add(waypointBeacon);
+
+let routeLine3D: THREE.Line | null = null;
+let activeWaypointPos: Vec2 | null = null;
+let activeWaypointLabel = '';
+
+function applyWaypoint(pos: Vec2, label: string): void {
+  const path = mapGen.navGrid.findPath({ x: camera.position.x, z: camera.position.z }, pos);
+  activeWaypointPos = pos;
+  activeWaypointLabel = label;
+
+  const wy = Math.max(0, mapGen.terrain.getHeightAt(pos.x, pos.z));
+  waypointBeacon.position.set(pos.x, wy + 21, pos.z);
+  waypointBeacon.visible = true;
+
+  if (routeLine3D) {
+    mapGen.rootGroup.remove(routeLine3D);
+    routeLine3D.geometry.dispose();
+  }
+  if (path.length > 1) {
+    const pts = path.map((p) => new THREE.Vector3(p.x, Math.max(0, mapGen.terrain.getHeightAt(p.x, p.z)) + 0.35, p.z));
+    routeLine3D = new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints(pts),
+      new THREE.LineBasicMaterial({ color: 0xffd166 })
+    );
+    mapGen.rootGroup.add(routeLine3D);
+  }
+
+  minimap.setRoute(pos, path);
+  worldMap.setWaypoint(pos, path);
+}
+
+eventBus.on('WAYPOINT_SET', ({ position, label }) => {
+  applyWaypoint(position, label);
+});
+
+const minimap = new MiniMap(app, mapConfig, 230, (pos) => {
+  eventBus.emit('WAYPOINT_SET', { position: pos, label: `Pin (${Math.round(pos.x)}, ${Math.round(pos.z)})`, path: [] });
+});
+
+const worldMap = new WorldMapScreen(app, mapConfig, eventBus, (poi) => {
+  const gy = Math.max(0, mapGen.terrain.getHeightAt(poi.position.x, poi.position.z));
+  camera.position.set(poi.position.x, gy + 1.8, poi.position.z + 3);
+});
+
 const interiorManager = new InteriorManager();
+const interactionRay = new InteractionRaycaster(scene, eventBus, 45);
 
 const policePatrols = new PolicePatrolManager(
   mapGen.navGrid,
@@ -87,8 +152,97 @@ let velocityY = 0;
 let debugVisible = true;
 const keys = new Set<string>();
 
+function openBuildingModal(id: string, name: string, district: string): void {
+  document.exitPointerLock();
+  const rent = district === 'rich_district' ? 420 : district === 'downtown' ? 260 : 120;
+  const risk = district === 'police_city_hall' ? 'Extreme' : district === 'downtown' ? 'High' : 'Moderate';
+  bldgModalEl.innerHTML = `
+    <div class="modal-header">
+      <h2>${name}</h2>
+      <button class="btn" id="close-bldg-btn">Close [Esc]</button>
+    </div>
+    <div style="font-size:13px;line-height:1.7;">
+      <div><strong>District:</strong> ${district}</div>
+      <div><strong>Owner:</strong> Harlow Bay Realty Trust</div>
+      <div><strong>Weekly Rent:</strong> $${rent}</div>
+      <div><strong>Police Heat Risk:</strong> ${risk}</div>
+    </div>
+    <div class="row-actions">
+      <button class="btn btn-primary" id="bldg-wp-btn">Set Waypoint Here</button>
+    </div>
+  `;
+  bldgBackdropEl.classList.add('open');
+  bldgModalEl.querySelector('#close-bldg-btn')?.addEventListener('click', () => {
+    bldgBackdropEl.classList.remove('open');
+    renderer.domElement.requestPointerLock();
+  });
+  bldgModalEl.querySelector('#bldg-wp-btn')?.addEventListener('click', () => {
+    const hit = interactionRay.getCurrentHit();
+    if (hit) {
+      eventBus.emit('WAYPOINT_SET', {
+        position: { x: hit.object.position.x, z: hit.object.position.z },
+        label: name,
+        path: []
+      });
+    }
+    bldgBackdropEl.classList.remove('open');
+    renderer.domElement.requestPointerLock();
+  });
+  eventBus.emit('BUILDING_INSPECT', {
+    id,
+    name,
+    district: district as MapConfig['districts'][number]['id'],
+    owner: 'Harlow Bay Realty Trust',
+    rent,
+    risk
+  });
+}
+
+function triggerPrimaryInteraction(): void {
+  const activeInt = interiorManager.getActiveInterior();
+  if (activeInt) {
+    const distToTrapdoor = Math.hypot(
+      camera.position.x - activeInt.trapdoorPos.x,
+      camera.position.z - activeInt.trapdoorPos.z
+    );
+    if (distToTrapdoor < 3.2) {
+      const restored = interiorManager.exitInterior(mapGen.rootGroup);
+      if (restored) {
+        camera.position.copy(restored.position);
+        yaw = restored.yaw;
+        camera.rotation.y = yaw;
+      }
+    }
+    return;
+  }
+
+  const nearbyPoi = interiorManager.findNearestPoi(camera.position.x, camera.position.z, mapConfig.pois);
+  if (nearbyPoi) {
+    eventBus.emit('DOOR_OPEN', { poi: nearbyPoi });
+    interiorManager.enterPoi(nearbyPoi, mapGen.rootGroup, camera.position, yaw);
+    return;
+  }
+
+  const hit = interactionRay.getCurrentHit();
+  if (hit?.kind === 'poi' && hit.poi) {
+    eventBus.emit('POI_CLICK', { poi: hit.poi });
+    eventBus.emit('WAYPOINT_SET', {
+      position: { x: hit.poi.position.x, z: hit.poi.position.z },
+      label: hit.poi.name,
+      path: []
+    });
+  } else if (hit?.kind === 'building') {
+    openBuildingModal(hit.id, hit.name, hit.district);
+  }
+}
+
 renderer.domElement.addEventListener('click', () => {
-  renderer.domElement.requestPointerLock();
+  if (worldMap.isOpen() || bldgBackdropEl.classList.contains('open')) return;
+  if (document.pointerLockElement !== renderer.domElement) {
+    renderer.domElement.requestPointerLock();
+  } else {
+    triggerPrimaryInteraction();
+  }
 });
 
 document.addEventListener('mousemove', (e) => {
@@ -102,7 +256,9 @@ document.addEventListener('mousemove', (e) => {
 
 document.addEventListener('keydown', (e) => {
   keys.add(e.code);
-  if (e.code === 'F1') {
+  if (e.code === 'Escape' && bldgBackdropEl.classList.contains('open')) {
+    bldgBackdropEl.classList.remove('open');
+  } else if (e.code === 'F1') {
     e.preventDefault();
     debugVisible = !debugVisible;
     debugPanel.style.display = debugVisible ? 'block' : 'none';
@@ -110,32 +266,11 @@ document.addEventListener('keydown', (e) => {
     patrolDebugOverlay.visible = debugVisible;
     if (navDebugPoints) navDebugPoints.visible = debugVisible;
   } else if (e.code === 'KeyE') {
-    const activeInt = interiorManager.getActiveInterior();
-    if (activeInt) {
-      const distToTrapdoor = Math.hypot(
-        camera.position.x - activeInt.trapdoorPos.x,
-        camera.position.z - activeInt.trapdoorPos.z
-      );
-      if (distToTrapdoor < 3.2) {
-        const restored = interiorManager.exitInterior(mapGen.rootGroup);
-        if (restored) {
-          camera.position.copy(restored.position);
-          yaw = restored.yaw;
-          camera.rotation.y = yaw;
-        }
-      }
-    } else {
-      const nearbyPoi = interiorManager.findNearestPoi(
-        camera.position.x,
-        camera.position.z,
-        mapConfig.pois
-      );
-      if (nearbyPoi) {
-        interiorManager.enterPoi(nearbyPoi, mapGen.rootGroup, camera.position, yaw);
-      }
-    }
+    triggerPrimaryInteraction();
   } else if (e.code === 'KeyM') {
-    minimap.toggle();
+    const nextOpen = !worldMap.isOpen();
+    if (nextOpen) document.exitPointerLock();
+    worldMap.setOpen(nextOpen);
   } else if (e.code === 'KeyT') {
     dayNight.setTimeOfDay(dayNight.gameHour + 2);
   } else if (e.code === 'KeyR') {
@@ -220,7 +355,29 @@ function animate(now: number): void {
     mapGen.props.updateTrain(dt);
     mapGen.props.updateLife(dt, now / 1000);
     policePatrols.update(dt);
-    minimap.render(camera.position.x, camera.position.z, yaw);
+
+    const curDist = findDistrictAt(mapGen.districts, camera.position.x, camera.position.z);
+    if (curDist) worldMap.discoverDistrict(curDist.id);
+
+    if (worldMap.isOpen()) {
+      worldMap.render(camera.position.x, camera.position.z, yaw);
+      hoverTooltipEl.style.display = 'none';
+    } else {
+      minimap.render(camera.position.x, camera.position.z, yaw);
+      const hit = interactionRay.update(camera, mapGen.rootGroup.children);
+      if (hit) {
+        hoverTooltipEl.style.display = 'block';
+        hoverTooltipEl.textContent = `${hit.name}: ${hit.typeLabel} (${hit.district})`;
+      } else {
+        hoverTooltipEl.style.display = 'none';
+      }
+    }
+
+    if (activeWaypointPos) {
+      const distWp = Math.round(Math.hypot(activeWaypointPos.x - camera.position.x, activeWaypointPos.z - camera.position.z));
+      waypointHudEl.style.display = 'block';
+      waypointHudEl.textContent = `Waypoint: ${activeWaypointLabel} (${distWp}m)`;
+    }
 
     const nearbyPoi = interiorManager.findNearestPoi(
       camera.position.x,
@@ -256,6 +413,8 @@ function animate(now: number): void {
     }
     const d = findDistrictAt(mapGen.districts, camera.position.x, camera.position.z);
     const w = dayNight.getWeatherState();
+    const hit = interactionRay.getCurrentHit();
+    rayEl.textContent = hit ? `Raycast: ${hit.name} [${hit.id}] (${hit.distance.toFixed(1)}m)` : 'Raycast: None';
     timeEl.textContent = `Time: ${dayNight.getFormattedTime()} | Rain: ${w.rainEnabled ? 'ON' : 'OFF'}`;
     districtEl.textContent = activeInt
       ? `Interior: ${activeInt.poi.name} (Exterior Paused)`

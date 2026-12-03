@@ -200,6 +200,14 @@ export class MapGenerator {
     const groundY = Math.max(0, this.terrain.getHeightAt(poi.position.x, poi.position.z));
     markerGroup.position.set(poi.position.x, groundY, poi.position.z);
     markerGroup.rotation.y = poi.rotationY;
+    markerGroup.userData.interactMeta = {
+      kind: 'poi',
+      id: poi.id,
+      name: poi.name,
+      typeLabel: poi.type.replace(/_/g, ' '),
+      district: poi.district,
+      poi
+    };
 
     let mat = this.poiMatCache.get(poi.type);
     if (!mat) {

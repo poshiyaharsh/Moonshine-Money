@@ -116,6 +116,13 @@ export class BuildingGenerator {
     lod.name = `Building_${lot.id}`;
     lod.position.set(lot.x, groundY, lot.z);
     lod.rotation.y = lot.rotationY ?? 0;
+    lod.userData.interactMeta = {
+      kind: 'building',
+      id: lot.id,
+      name: `${lot.id.replace(/_/g, ' ').toUpperCase()}`,
+      typeLabel: `${roofType.replace('_', ' ')} (${floors}F)`,
+      district: lot.district
+    };
 
     const hook = this.modelHooks.get(lot.id);
     const customModel = hook ? hook(lot) : null;

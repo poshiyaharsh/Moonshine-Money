@@ -20,6 +20,8 @@ export class MiniMap {
   public readonly canvas: HTMLCanvasElement;
   private readonly ctx: CanvasRenderingContext2D;
   private visible = true;
+  private waypoint: { x: number; z: number } | null = null;
+  private routePath: Array<{ x: number; z: number }> = [];
 
   /**
    * Creates and mounts the top-right minimap canvas for the given MapConfig.
@@ -27,7 +29,8 @@ export class MiniMap {
   constructor(
     parent: HTMLElement,
     private readonly config: MapConfig,
-    private readonly pixelSize = 230
+    private readonly pixelSize = 230,
+    onMapClick?: (worldPos: { x: number; z: number }) => void
   ) {
     this.canvas = document.createElement('canvas');
     this.canvas.width = pixelSize;
@@ -40,11 +43,31 @@ export class MiniMap {
     this.canvas.style.background = '#14100c';
     this.canvas.style.boxShadow = '0 6px 20px rgba(0,0,0,0.6)';
     this.canvas.style.zIndex = '16';
+    this.canvas.style.cursor = 'crosshair';
     parent.appendChild(this.canvas);
+
+    if (onMapClick) {
+      this.canvas.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const rect = this.canvas.getBoundingClientRect();
+        const half = this.config.size * 0.5;
+        const wx = ((e.clientX - rect.left) / this.pixelSize) * this.config.size - half;
+        const wz = ((e.clientY - rect.top) / this.pixelSize) * this.config.size - half;
+        onMapClick({ x: wx, z: wz });
+      });
+    }
 
     const ctx = this.canvas.getContext('2d');
     if (!ctx) throw new Error('Could not initialize 2D context for MiniMap');
     this.ctx = ctx;
+  }
+
+  /**
+   * Updates the active waypoint and A* route line drawn on the minimap.
+   */
+  setRoute(waypoint: { x: number; z: number } | null, path: Array<{ x: number; z: number }>): void {
+    this.waypoint = waypoint;
+    this.routePath = path;
   }
 
   /**
@@ -133,6 +156,25 @@ export class MiniMap {
       ctx.beginPath();
       ctx.arc(toPx(poi.position.x), toPx(poi.position.z), 3.2, 0, Math.PI * 2);
       ctx.fill();
+    }
+
+    // 6b. Active route & waypoint
+    if (this.routePath.length > 1) {
+      ctx.strokeStyle = '#ffd166';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      this.routePath.forEach((pt, idx) => {
+        if (idx === 0) ctx.moveTo(toPx(pt.x), toPx(pt.z));
+        else ctx.lineTo(toPx(pt.x), toPx(pt.z));
+      });
+      ctx.stroke();
+    }
+    if (this.waypoint) {
+      ctx.strokeStyle = '#ffd166';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.arc(toPx(this.waypoint.x), toPx(this.waypoint.z), 5, 0, Math.PI * 2);
+      ctx.stroke();
     }
 
     // 7. Player directional arrow
